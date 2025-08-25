@@ -1,5 +1,9 @@
 # App Prospect ESIEA
 
+[![eslint](https://gitlab.esiea.fr/%{project_namespace}/-/jobs/artifacts/%{default_branch}/raw/ci/lint-badge.svg?job=lint)](https://gitlab.esiea.fr/%{project_namespace}/-/pipelines?ref=%{default_branch})
+
+[![Build](https://gitlab.esiea.fr/%{project_namespace}/badges/%{default_branch}/pipeline.svg)](https://gitlab.esiea.fr/%{project_namespace}/-/commits/%{default_branch})
+
 This repository is a project for the ESIEA school, aimed at providing marketing team an simple android App using ReactNative to collect prospects info during events.
 
 ## Dev Requirement
