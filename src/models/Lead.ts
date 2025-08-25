@@ -1,6 +1,6 @@
 import type { SyncStatus } from "./SyncStatus";
 
-export type Prospect = {
+export type Lead = {
   // Identité / suivi
   id: string;
   status: SyncStatus;
@@ -67,7 +67,7 @@ export enum Campus {
   "laval",
   "agen",
 }
-export enum ProspectStatus {
+export enum LeadStatus {
   "pending",
   "synced",
   "failed",

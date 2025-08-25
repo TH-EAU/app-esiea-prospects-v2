@@ -1,31 +1,33 @@
 
 import { useQuery } from "@tanstack/react-query";
-import { prospectKeys } from "./keyFactory";
-import type { Prospect } from "@/models/Prospects";
-import type { LeadService } from "@/services/lead.service";
+import { leadKeys } from "./keyFactory";
+import { GetAllLead, GetOneLead, GetLeadByExhibition } from "@/services/lead.service";
 
-// Hook pour lister les prospects
-export function useProspects<T extends Prospect>(service: LeadService<T>, filters?: string) {
+
+// Hook pour lister les leads
+export function useLeads() {
 	return useQuery({
-		queryKey: prospectKeys.list(filters),
-		queryFn: () => service.list(filters),
+		queryKey: leadKeys.all,
+		queryFn: () => GetAllLead(),
 	});
 }
 
-// Hook pour obtenir le détail d'un prospect
-export function useProspect<T extends Prospect>(service: LeadService<T>, id: string) {
+// Hook pour obtenir le détail d'un lead
+export function useLead(id: string) {
 	return useQuery({
-		queryKey: prospectKeys.detail(id),
-		queryFn: () => service.get(id),
+		queryKey: leadKeys.detail(id),
+		queryFn: () => GetOneLead(id),
 		enabled: !!id,
 	});
 }
 
-// Hook pour lister les prospects d'une exhibition
-export function useProspectsByExhibition<T extends Prospect>(service: LeadService<T>, exhibitionId: string) {
+// Hook pour lister les leads d'une exhibition
+export function useLeadsByExhibition(exhibitionId: string) {
 	return useQuery({
-		queryKey: prospectKeys.byExhibition(exhibitionId),
-		queryFn: () => service.listByExhibition(exhibitionId),
+		queryKey: leadKeys.byExhibition(exhibitionId),
+		queryFn: () => GetLeadByExhibition(exhibitionId),
 		enabled: !!exhibitionId,
 	});
 }
+
+

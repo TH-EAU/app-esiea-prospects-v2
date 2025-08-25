@@ -1,16 +1,18 @@
 
 // Service générique pour la gestion des exhibitions
 
+import {  ExhibitionBDType, read, readOne } from "@/repositories/indexDb";
+
 // import type { Exhibition } from "@/models/Exhibition";
 
 
 
 export const getAllExhibitions = async () => {
-	const response = await fetch(`http://localhost:4000/exhibitions`);
-	return response.json();
+	const response = await read(ExhibitionBDType);
+	return response;
 };
 
 export const getOneExhibition = async (id: string) => {
-	const response = await fetch(`http://localhost:4000/exhibitions/${id}`);
-	return response.json();
+	const response = await readOne(ExhibitionBDType, id);
+	return response;
 };

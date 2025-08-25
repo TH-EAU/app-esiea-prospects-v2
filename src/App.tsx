@@ -1,11 +1,16 @@
-import './App.css'
-import { ExhibitionsList } from './views/ExhibitionsList'
+// import { ExhibitionsList } from './views/ExhibitionsList'
+import { Container } from '@chakra-ui/react'
+import LeadForm from './views/LeadForm'
 
 function App() {
 
   return (
     <>
-      <ExhibitionsList/>
+    <Container>
+
+      {/* <ExhibitionsList/> */}
+      <LeadForm />
+    </Container>
     </>
   )
 }
