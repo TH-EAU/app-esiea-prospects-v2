@@ -5,4 +5,4 @@ const env = Object.fromEntries((fs.existsSync('./ci/variables.env') ? fs.readFil
 const total = Number(env.LINT_TOTAL||0)
 const color = total===0 ? 'brightgreen' : total<5 ? 'yellowgreen' : total<20 ? 'orange' : 'red'
 const svg = makeBadge({ label:'eslint', message:`${total} issues`, color })
-fs.writeFileSync('lint-badge.svg', svg)
+fs.writeFileSync('./ci/lint-badge.svg', svg)
