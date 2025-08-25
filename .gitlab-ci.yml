@@ -1,0 +1,25 @@
+stages: [lint]
+
+default:
+  image: node:20-alpine
+  before_script:
+    - corepack enable
+    - pnpm i --frozen-lockfile
+
+lint:
+  stage: lint
+  script:
+    - pnpm lint:json
+    - node scripts/lint-score.mjs
+    - pnpm lint:codequality
+    - node scripts/make-lint-badge.mjs
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+      dotenv: variables.env
+    paths:
+      - lint-badge.svg
+      - eslint-report.json
+      - gl-code-quality-report.json
+    expire_in: 2 weeks
