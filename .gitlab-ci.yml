@@ -9,17 +9,18 @@ default:
 lint:
   stage: lint
   script:
-    - pnpm lint:json
+    # 1) JSON pour compter, même si ESLint échoue → on produit un fichier vide
+    - pnpm eslint . --ext .ts,.tsx -f json -o ./ci/eslint-report.json || echo "[]" > eslint-report.json
     - node scripts/lint-score.mjs
-    - pnpm lint:codequality
+    - pnpm eslint . --ext .ts,.tsx -f eslint-formatter-codeclimate -o ./ci/gl-code-quality-report.json || echo "[]" > ./ci/gl-code-quality-report.json
     - node scripts/make-lint-badge.mjs
   artifacts:
     when: always
     reports:
-      codequality: gl-code-quality-report.json
-      dotenv: variables.env
+      codequality: ./ci/gl-code-quality-report.json
+      dotenv: ./ci/variables.env
     paths:
-      - lint-badge.svg
-      - eslint-report.json
-      - gl-code-quality-report.json
+      - ./ci/lint-badge.svg
+      - ./ci/eslint-report.json
+      - ./ci/gl-code-quality-report.json
     expire_in: 2 weeks

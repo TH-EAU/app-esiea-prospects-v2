@@ -1,14 +1,15 @@
 {
   "name": "app-leads-v2",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
   "type": "module",
+  "packageManager": "pnpm@10.15.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint . --ext .ts,.tsx",
-    "lint:json": "eslint . --ext .ts,.tsx -f json -o eslint-report.json || true",
-    "lint:codequality": "eslint . --ext .ts,.tsx -f eslint-formatter-codeclimate -o gl-code-quality-report.json || true",
+     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
+    "lint:json": "eslint . --ext .ts,.tsx -f json -o ./ci/eslint-report.json || node -e \"process.exit(0)\"",
+    "lint:codequality": "eslint . --ext .ts,.tsx -f eslint-formatter-codeclimate -o ./ci/gl-code-quality-report.json",
     "preview": "vite preview"
   },
   "dependencies": {
