@@ -1,6 +1,6 @@
 import type { SyncStatus } from "./SyncStatus";
 
-export type Lead = {
+export type Lead =  {
   // Identité / suivi
   id: string;
   status: SyncStatus;

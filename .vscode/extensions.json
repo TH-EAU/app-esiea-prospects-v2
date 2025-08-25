@@ -1,8 +1,9 @@
 {
     "recommendations": [
-        "ms-vscode.vscode-typescript-tslint-plugin",
         "esbenp.prettier-vscode",
         "dbaeumer.vscode-eslint",
-        "ritwickdey.LiveServer"
+        "ritwickdey.LiveServer",
+        "Gruntfuggly.todo-tree",
+        "bierner.markdown-mermaid"
     ]
 }

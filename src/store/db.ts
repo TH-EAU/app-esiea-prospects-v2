@@ -1,6 +1,6 @@
 import { openDB } from 'idb'
 
-const dbPromise = openDB('app-db', 1, {
+const dbPromise = openDB('app-prospect-db', 1, {
   upgrade(db) {
     if (!db.objectStoreNames.contains('items')) {
       const store = db.createObjectStore('items', { keyPath: 'id' })

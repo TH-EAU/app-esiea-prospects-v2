@@ -1,4 +1,4 @@
-import { getAllItems } from "@/db";
+import { getAllItems } from "@/store/db";
 
 // Repository key factory
 type BDType = {
