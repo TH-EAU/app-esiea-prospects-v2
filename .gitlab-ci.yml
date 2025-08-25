@@ -1,4 +1,4 @@
-stages: [lint]
+stages: [lint,test]
 
 default:
   image: node:20-alpine
@@ -24,3 +24,20 @@ lint:
       - ./ci/eslint-report.json
       - ./ci/gl-code-quality-report.json
     expire_in: 2 weeks
+
+test:
+  stage: test
+  before_script:
+    - corepack enable
+    - pnpm i --frozen-lockfile
+  script:
+    - pnpm test:run -- --coverage
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+    paths:
+      - coverage
+  coverage: '/^All files[^|]*\|\s*([\d.]+)%/i'  # optionnel, extrait le % du log vitest
+
+#then deploy

@@ -1,8 +1,6 @@
-# App Prospect ESIEA
+# App ESIEA Prospects
 
-[![eslint](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/ci/lint-badge.svg?job=lint)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/pipelines?ref=main)
-
-[![Build](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/commits/main)
+[![Build](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/commits/main) [![eslint](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/ci/lint-badge.svg?job=lint)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/pipelines?ref=main)
 
 This repository is a project for the ESIEA school, aimed at providing marketing team an simple android App using ReactNative to collect prospects info during events.
 

@@ -7,10 +7,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
+    "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "lint:json": "eslint . --ext .ts,.tsx -f json -o ./ci/eslint-report.json || node -e \"process.exit(0)\"",
     "lint:codequality": "eslint . --ext .ts,.tsx -f eslint-formatter-codeclimate -o ./ci/gl-code-quality-report.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:cov": "vitest run --coverage"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.25.0",
@@ -26,9 +29,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",
+    "@vitest/coverage-v8": "^3.2.4",
     "badge-maker": "^5.0.2",
     "eslint": "^9.33.0",
     "eslint-config-prettier": "^10.1.8",
@@ -40,11 +47,14 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "globals": "^16.3.0",
+    "jsdom": "^26.1.0",
+    "msw": "^2.10.5",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.39.1",
     "vite": "^7.1.2",
     "vite-plugin-pwa": "^1",
     "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4",
     "workbox-window": "^7.3.0"
   }
 }
