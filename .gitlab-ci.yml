@@ -1,10 +1,11 @@
 stages: [build, test, typecheck, lint, qa, security, e2e, deploy, badges, report]
 
 workflow:
-  when: manual
   rules:  
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CONFIRM == "1"'
+      when: always  
     - when: never
     
 default:
