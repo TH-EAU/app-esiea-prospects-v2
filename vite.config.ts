@@ -1,12 +1,27 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
+import { defineConfig, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react'
+import tsconfigPaths from 'vite-tsconfig-paths'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const base = "/dist/"
+const base = '/dist/'
 
-//TODO : move manifest to specific json file
-export default defineConfig({
+function forbidTestImports(): Plugin {
+  // marche Windows/Linux
+  const re = /[\\/]src[\\/](tests|__tests__)[\\/]/
+  return {
+    name: 'forbid-test-imports',
+    enforce: 'pre',
+    apply: 'build', // seulement pendant vite build
+    transform(_code, id) {
+      if (re.test(id)) {
+        this.error(`Forbidden: ${id} vient de src/test — non autorisé en build.`)
+      }
+      return null
+    },
+  }
+}
+
+export default defineConfig(() => ({
   base,
   plugins: [
     react(),
@@ -32,13 +47,11 @@ export default defineConfig({
           {
             urlPattern: /^https:\/\/api\.example\.com\//,
             handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              networkTimeoutSeconds: 3
-            }
+            options: { cacheName: 'api-cache', networkTimeoutSeconds: 3 }
           }
         ]
       }
-    })
-  ]
-})
+    }),
+    forbidTestImports(), 
+  ],
+}))

@@ -1,5 +1,5 @@
 import fs from 'fs';
-const path = './ci/eslint-report.json';
+const path = './artifacts/eslint-report.json';
 if (!fs.existsSync(path)) fs.writeFileSync(path, '[]', 'utf8'); // ← évite ENOENT
 const data = JSON.parse(fs.readFileSync(path, 'utf8'));
 let errors = 0,
@@ -10,6 +10,7 @@ for (const f of data) {
 }
 const total = errors + warnings;
 fs.writeFileSync(
-  './ci/variables.env',
+  './artifacts/variables.env',
   `LINT_ERRORS=${errors}\nLINT_WARNINGS=${warnings}\nLINT_TOTAL=${total}\n`,
 );
+process.stdout.write(total.toString());

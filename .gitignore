@@ -24,5 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 
-ci/*
-!ci/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/badges/.gitkeep
