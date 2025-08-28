@@ -1,0 +1,124 @@
+{
+  "lint": {
+    "name": "eslint",
+    "unit": "issues",
+    "conditions": [
+      {
+        "threshold": 0,
+        "color": "brightgreen"
+      },
+      {
+        "threshold": 5,
+        "color": "yellowgreen"
+      },
+      {
+        "threshold": 20,
+        "color": "orange"
+      },
+      {
+        "threshold": "else",
+        "color": "red"
+      }
+    ]
+  },
+  "typecheck": {
+    "name": "typecheck",
+    "unit": "issues",
+    "conditions": [
+      {
+        "threshold": 0,
+        "color": "brightgreen",
+        "message": "ok"
+      },
+      {
+        "threshold": "else",
+        "color": "red",
+        "message": "ko"
+      }
+    ]
+  },
+  "bundle": {
+    "name": "bundler",
+    "unit": "kB",
+    "conditions": [
+      {
+        "threshold": 1500,
+        "color": "brightgreen"
+      },
+      {
+        "threshold": 2000,
+        "color": "orange"
+      },
+      {
+        "threshold": "else",
+        "color": "red"
+      }
+    ]
+  },
+  "a11y": {
+    "name": "a11y",
+    "unit": "issues",
+    "conditions": [
+      {
+        "threshold": 0,
+        "color": "brightgreen"
+      },
+      {
+        "threshold": 5,
+        "color": "orange"
+      },
+      {
+        "threshold": "else",
+        "color": "red"
+      }
+    ]
+  },
+  "offline": {
+    "name": "e2e",
+    "conditions": [
+      {
+        "threshold": "0",
+        "color": "brightgreen",
+        "message": "pass"
+      },
+      {
+        "threshold": "else",
+        "color": "red",
+        "message": "fail"
+      }
+    ]
+  },
+  "osv": {
+    "name": "osv",
+    "unit":"vulns",
+    "conditions": [
+      {
+        "threshold": 0,
+        "color": "brightgreen"
+      },
+      {
+        "threshold": 5,
+        "color": "orange"
+      },
+      {
+        "threshold": "else",
+        "color": "red"
+      }
+    ]
+  },
+  "secrets": {
+    "name": "gitleaks",
+    "unit": "issues",
+    "conditions": [
+      {
+        "threshold": 0,
+        "color": "brightgreen"
+      },
+      {
+        "threshold": "else",
+        "color": "red"
+      }
+    ]
+  }
+  
+}

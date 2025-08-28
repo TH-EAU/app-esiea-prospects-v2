@@ -1,3 +1,5 @@
+/*
+
 import { http, HttpResponse } from 'msw'
 export const handlers = [
   http.post('/api/leads', async ({ request }) => {
@@ -5,3 +7,4 @@ export const handlers = [
     return HttpResponse.json({ id: 'remote-1', ...body }, { status: 201 })
   }),
 ]
+*/
