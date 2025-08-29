@@ -19,7 +19,7 @@ const md = `# CI Report
 |---|---:|:--|
 | Lint issues | ${lint} | ![lint](artifacts/badges/eslint.svg) |
 | Typecheck | ${typecheck === 0 ? 'ok' : 'errors'} | ![typecheck](artifacts/badges/typecheck.svg) |
-| Bundle (kB js+css) | ${bundle} | ![bundle](artifacts/badges/bundler.svg) |
+| Bundle (kB js+css) | ${bundle} | ![bundle](artifacts/badges/bundle.svg) |
 | A11y issues | ${a11y} | ![a11y](artifacts/badges/a11y.svg) |
 | E2E offline | ${offline === 0 ? 'pass' : 'fail'} | ![offline](artifacts/badges/e2e.svg) |
 | OSV vulns | ${osvTotal} | ![osv](artifacts/badges/osv.svg) |

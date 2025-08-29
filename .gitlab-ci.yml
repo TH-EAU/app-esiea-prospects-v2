@@ -1,12 +1,12 @@
 stages: [build, test, typecheck, lint, qa, security, e2e, deploy, badges, report]
 
-workflow:
-  rules:  
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: always
-    - if: '$CI_PIPELINE_SOURCE == "web" && $CONFIRM == "1"'
-      when: always  
-    - when: never
+# workflow:
+#   rules:  
+#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+#       when: always
+#     - if: '$CI_PIPELINE_SOURCE == "web" && $CONFIRM == "1"'
+#       when: always  
+#     - when: never
     
 default:
   interruptible: true
@@ -21,16 +21,6 @@ default:
 build:
   stage: build
   needs: [] # first job
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
-        - "src/**/*"
-        - "public/**/*"
-        - "package.json"
-        - "pnpm-lock.yaml"
-        - "vite.config.*"
-      when: always
-    - when: never
   script:
     - pnpm build
   artifacts:
@@ -97,15 +87,6 @@ lint:
 ############################
 bundles:
   stage: qa
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes: 
-        - "src/**/*"
-        - "public/**/*"
-        - "vite.config.*"
-        - "rc/test/**/*"
-      when: always
-    - when: never
   needs:
     - job: build
       artifacts: true
@@ -122,17 +103,18 @@ bundles:
 ############################
 a11y:
   
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes: 
-        - "src/**/*"
-        - "public/**/*"
-        - "vite.config.*"
-        - "rc/test/**/*"
-      when: always
-    - when: never
+  # rules:
+  #   - changes: 
+  #       - "src/**/*"
+  #       - "public/**/*"
+  #       - "vite.config.*"
+  #       - "rc/test/**/*"
+  #     when: always
+  #   - when: never
   stage: qa
-  needs: [{ job: build, artifacts: true }]
+  needs:
+    - job: build
+      artifacts: true
   image: ghcr.io/puppeteer/puppeteer:22
   variables:
     PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
@@ -155,10 +137,6 @@ a11y:
 secrets:
   needs: [] # should be only if tests and type
   stage: security
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: always
-    - when: never
   image:
     name: zricethezav/gitleaks:latest
     entrypoint: ['']
@@ -177,8 +155,7 @@ osv:
   needs: [] # should be only if tests and type
   stage: security
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
+    - changes:
         - "pnpm-lock.yaml"
       when: always
     - when: never
@@ -198,17 +175,16 @@ osv:
 # E2E OFFLINE (Playwright)
 ############################
 e2e-offline:
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
-        - "src/**/*"
-        - "public/**/*"
-        - "vite.config.*"
-        - "rc/test/**/*"
-        - "playwright.config.*"
-        - "tests/e2e/**/*"
-      when: never
-    - when: never
+  # rules:
+  #   - changes:
+  #       - "src/**/*"
+  #       - "public/**/*"
+  #       - "vite.config.*"
+  #       - "rc/test/**/*"
+  #       - "playwright.config.*"
+  #       - "tests/e2e/**/*"
+  #     when: never
+  #   - when: never
   stage: e2e
   needs: [{ job: build, artifacts: true }]
   image: mcr.microsoft.com/playwright:v1.47.0-jammy
@@ -241,7 +217,7 @@ e2e-offline:
 #   environment:
 #     name: production
 #   rules:
-#     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+#     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 #       when: on_success
 #     - when: never
   
@@ -264,7 +240,6 @@ e2e-offline:
 #############################
 badges:
   stage: report
-  image: node:20-alpine
   when: always
   needs:
     - { job: lint, artifacts: true, optional: true }
@@ -275,9 +250,6 @@ badges:
     - { job: e2e-offline, artifacts: true, optional: true }
     - { job: osv, artifacts: true, optional: true }
     - { job: secrets, artifacts: true, optional: true }
-  before_script:
-    - corepack enable
-    - pnpm i --frozen-lockfile
   script:
     - mkdir -p artifacts/badges
     # 1) Lint
