@@ -38,7 +38,7 @@
     ]
   },
   "bundle": {
-    "name": "bundler",
+    "name": "bundle",
     "unit": "kB",
     "conditions": [
       {
