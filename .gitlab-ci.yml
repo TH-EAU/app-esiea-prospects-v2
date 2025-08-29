@@ -36,7 +36,7 @@ test:
   needs: [] # first job
   script:
     - test -d artifacts/coverage || (mkdir -p artifacts/coverage && echo "no coverage" > artifacts/coverage/README.txt)
-    - pnpm vitest run --coverage
+    - pnpm vitest run --coverage --no-color #yup seems gitlab regex parser doesent like the ANSI shell color char
   coverage: '/^All files[^\n]*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*%?\s*\|/mi'
   artifacts:
     when: always
