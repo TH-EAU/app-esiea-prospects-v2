@@ -9,9 +9,9 @@ export default defineConfig({
     globals: true,
     css: true,
     setupFiles: ['./src/tests/setupTests.ts'],
-     coverage: {
-      enabled: true,
-      reporter: ['cobertura'],
+    outputFile: './artifacts/coverage/coverage.json',
+    coverage: {
+      reporter: ['cobertura','text', 'json', 'html'],
       provider: 'istanbul',
       reportsDirectory: './artifacts/coverage',
       all: true,
