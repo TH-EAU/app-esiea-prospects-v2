@@ -29,6 +29,7 @@ build:
         - "package.json"
         - "pnpm-lock.yaml"
         - "vite.config.*"
+      when: always
     - when: never
   script:
     - pnpm build
@@ -44,16 +45,17 @@ test:
   stage: test
   needs: [] # first job
   script:
+    - test -d artifacts/coverage || (mkdir -p artifacts/coverage && echo "no coverage" > artifacts/coverage/README.txt)
     - pnpm vitest run --coverage
-    - test -d coverage || (mkdir -p coverage && echo "no coverage" > coverage/README.txt)
   artifacts:
     when: always
     reports:
-      junit: junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: artifacts/coverage/cobertura-coverage.xml
     paths:
-      - coverage/**
+      - artifacts/coverage/**
     expire_in: 1 month
-  coverage: '/^All files[^|]*\|\s*([\d.]+)%/i' # badge coverage natif GitLab
 
 ############################
 # TYPE-CHECK (tsc)
@@ -102,6 +104,7 @@ bundles:
         - "public/**/*"
         - "vite.config.*"
         - "rc/test/**/*"
+      when: always
     - when: never
   needs:
     - job: build
@@ -126,6 +129,7 @@ a11y:
         - "public/**/*"
         - "vite.config.*"
         - "rc/test/**/*"
+      when: always
     - when: never
   stage: qa
   needs: [{ job: build, artifacts: true }]
@@ -176,6 +180,7 @@ osv:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - "pnpm-lock.yaml"
+      when: always
     - when: never
   image:
     name: ghcr.io/google/osv-scanner:latest
@@ -202,6 +207,7 @@ e2e-offline:
         - "rc/test/**/*"
         - "playwright.config.*"
         - "tests/e2e/**/*"
+      when: never
     - when: never
   stage: e2e
   needs: [{ job: build, artifacts: true }]

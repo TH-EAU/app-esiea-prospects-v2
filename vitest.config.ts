@@ -9,14 +9,14 @@ export default defineConfig({
     globals: true,
     css: true,
     setupFiles: ['./src/tests/setupTests.ts'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'lcov', 'html', 'json-summary'],
-      reportsDirectory: 'coverage',
+     coverage: {
+      enabled: true,
+      reporter: ['cobertura'],
+      provider: 'istanbul',
+      reportsDirectory: './artifacts/coverage',
       all: true,
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', '**/__tests__/**', '**/*.d.ts'],
+      exclude: ['src/main.tsx', '**/__tests__/**', 'scripts/*.mjs','**/*.d.ts'],
     },
-    reporters: ['default', ['junit', { outputFile: 'junit.xml' }]],
   },
 });
