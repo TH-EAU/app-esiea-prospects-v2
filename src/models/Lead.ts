@@ -44,43 +44,68 @@ export type Lead =  {
 };
 
 export enum StudyLevel {
-  "troisieme",
-  "seconde",
-  "premiere",
-  "terminale",
-  "but",
-  "licence",
-  "autre",
+  troisieme = "troisieme",
+  seconde = "seconde",
+  premiere = "premiere",
+  terminale = "terminale",
+  but = "but",
+  licence = "licence",
+  autre = "autre",
 }
 
-
 export enum Program {
-  "ingenieur",
-  "bachelor",
-  "expert",
-  "badge",
-  "ms-sis",
+  ingenieur = "ingenieur",
+  bachelor = "bachelor",
+  expert = "expert",
+  badge = "badge",
+  "ms-sis" = "ms-sis",
 }
 
 export enum Campus {
-  "paris",
-  "laval",
-  "agen",
+  paris = "paris",
+  laval = "laval",
+  agen = "agen",
 }
 export enum LeadStatus {
-  "pending",
-  "synced",
-  "failed",
+  pending = "pending",
+  synced = "synced",
+  failed = "failed",
 }
 export enum ExpertTrack {
-  "LIA",
-  "CSI",
+  LIA = "LIA",
+  CSI = "CSI",
 }
 
 export enum Year {
-  "1A",
-  "2A",
-  "3A",
-  "4A",
-  "5A",
+  "1A" = "1A",
+  "2A" = "2A",
+  "3A" = "3A",
+  "4A" = "4A",
+  "5A" = "5A",
+}
+
+export enum Specialties {
+  HISTOIRE_GEO_GEOPO_POLITIQUE = "Histoire-géographie, géopolitique et sciences politiques",
+  HUMANITES_LITTERATURE_PHILOSOPHIE = "Humanités, littérature et philosophie",
+  LANGUES_LITTERATURES_CULTURES = "Langues, littératures et cultures étrangères et régionales",
+  MATHEMATIQUES = "Mathématiques",
+  PHYSIQUE_CHIMIE = "Physique-chimie",
+  SVT = "Sciences de la vie et de la Terre",
+  SES = "Sciences économiques et sociales",
+}
+
+export const ProgramCampusMap: Record<Program, Campus[]> = {
+  [Program.ingenieur]: [Campus.paris, Campus.laval],
+  [Program.bachelor]: [Campus.paris],
+  [Program.expert]: [Campus.paris, Campus.agen],
+  [Program.badge]: [Campus.paris],
+  [Program["ms-sis"]]: [Campus.paris],
+};
+
+export const ProgramYearMap: Record<Program, Year[]> = {
+  [Program.ingenieur]: [Year["1A"], Year["2A"], Year["3A"], Year["4A"], Year["5A"]],
+  [Program.bachelor]: [Year["1A"]],
+  [Program.expert]: [Year["1A"], Year["2A"], Year["3A"], Year["4A"], Year["5A"]],
+  [Program.badge]: [Year["1A"]],
+  [Program["ms-sis"]]: [Year["1A"]]
 }
