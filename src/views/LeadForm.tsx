@@ -1,218 +1,485 @@
-// src/features/leads/LeadFormZod.tsx
+import { toaster, Toaster } from "@/components/ui/toaster"
+import { useCreateLead } from "@/hooks/lead.mutations"
+import { ExpertTrack, Program, ProgramCampusMap, ProgramYearMap, Specialties, StudyLevel, Year, type Lead } from "@/models/Lead"
+import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection"
+import { Button, Checkbox, Field, Group, Input, Portal, Select, Stack } from "@chakra-ui/react"
+import { Controller, useForm } from "react-hook-form"
 
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from '@hookform/resolvers/zod';
-import { LeadSchema } from "@/schemas/leads.schema";
-import { CreateLead } from "@/services/lead.service";
-import { Toaster, toaster } from "@/components/ui/toaster";
-import { Button, createListCollection, Field, Input, Select, SimpleGrid, Stack } from "@chakra-ui/react";
-import { SyncStatus } from "@/models/SyncStatus";
-import type z from "zod";
-import type { Lead } from "@/models/Lead";
-
-
-const STUDY_LEVELS = ["troisieme","seconde","premiere","terminale","but","licence","autre"] as const
-// const COUNTRIES    = ["FR","BE","CH","LU"] as const
-// const PROGRAMS     = ["ingenieur","bachelor","expert","badge","ms-sis"] as const
-// const CAMPUSES     = ["paris","laval","agen"] as const
-// const YEARS        = ["1A","2A","3A","4A","5A"] as const
-// const EXPERTS      = ["LIA","CSI"] as const
-
-function toLead(values: FormType) {
-  const now = Date.now();
-  return {
-    id: crypto.randomUUID(),
-    status: SyncStatus.pending, // adapte si tu as un enum SyncStatus
-    createdAt: now,
-    updatedAt: now,
-
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
-    email: values.email?.trim() || undefined,
-    phone: values.phone?.trim() || undefined,
-
-    postalCode: values.postalCode?.trim() || undefined,
-    city: values.city?.trim() || undefined,
-    department: values.department?.trim() || undefined,
-    country: values.country,
-
-    studyLevel: values.studyLevel || undefined,
-    specialties:
-      values.specialties && values.specialties.length
-        ? values.specialties
-        : undefined,
-    diplomaName: values.diplomaName?.trim() || undefined,
-
-    program: values.program,
-    campus: values.campus,
-    year: values.year,
-    expertTrack: values.expertTrack,
-    isInternational: values.isInternational ?? undefined,
-    isCfa: values.isCfa ?? undefined,
-
-    notes: values.notes?.trim() || undefined,
-  } ;
-}
-
-
-type FormType = z.infer<typeof LeadSchema>;
 
 const LeadForm = () => {
-    const {
-        control,
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    // reset, // si besoin
-  } = useForm<FormType>({
-    resolver: zodResolver(LeadSchema),
-    defaultValues: { country: "FR", isInternational: false, isCfa: false },
-    mode: "onSubmit",
+  const { register, watch, handleSubmit, control, formState: { errors, isSubmitting }, reset } = useForm<Lead>({
+    defaultValues: {
+      country: 'FR'
+    }
   })
 
-   const onValid = async (values: FormType) => {
-       try {
-           const lead = toLead(values)
-           console.log(lead)
-      await CreateLead(lead as Lead)
-      toaster.create({ title: "Prospect créé", type: "success" })
-      // reset()
-    } catch (e: unknown) {
-      toaster.create({
-        title: "Erreur lors de la création",
-        description: (e as Error)?.message ?? "—",
-        type: "error",
-      })
-    }
-  }
+  const studyLevel = watch("studyLevel")
+  const isHighSchool = !!studyLevel && [
+    StudyLevel.seconde,
+    StudyLevel.premiere,
+    StudyLevel.terminale,
+  ].includes(studyLevel)
 
-  const onInvalid = (err: unknown) => {
-    console.warn("Form invalid:", err)
-    toaster.create({ title: "Formulaire incomplet", type: "error" })
-  }
-    
-//     const onSubmit = handleSubmit(async (values) => {
-//         console.log("coucou")
-//         try {
-//       const lead = toLead(values) as Lead;
-//       await CreateLead(lead);
-//       toaster.create({ title: 'Prospect créé', type: 'success' });
-//     //   reset()
-//     } catch (e: unknown) {
-//     console.log("erreur")
+  const program = watch("program")
+  const campusOptions = arrayToCollection(ProgramCampusMap[program as Program] || [])
+  const yearOptions = arrayToCollection(ProgramYearMap[program as Program] || [])
 
-//       toaster.create({ title: 'Erreur lors de la création', description: (e as Error)?.message ?? '—', type: 'error' })
-//     }
-//   })
+  const year = watch("year")
+  const hasToChooseExpertTrack = !!program && !!year && year !== Year["1A"] && program === Program.expert
 
-const studyLevelCollection = createListCollection({
-  items: [
-    ...Object.values(STUDY_LEVELS).map((lvl) => ({ value: lvl, label: lvl })),
-  ],
-});
+  const hasToChooseInternational = !!program && !!year && program === Program.ingenieur && [
+    Year["1A"],
+    Year["2A"]
+  ].includes(year)
 
-console.log(studyLevelCollection)
+  const hasToChooseCfa = !!program && !!year && program === Program.ingenieur && [
+    Year["3A"],
+    Year["4A"],
+    Year["5A"]
+  ].includes(year)
+
+  const mutation = useCreateLead();
+
+  const onSubmit = (data: Lead) => {
+    console.log(data)
+    mutation.mutate(data, {
+      onSuccess: () => {
+        toaster.create({ type: "success", title: "success", description: "Le prospect à été créé avec succès !" })
+        reset()
+      },
+      onError: (e: Error) => {
+        toaster.create({ type: "error", title: "error", description: e.message })
+      }
+    });
+  };
+
 
   return (
     <>
-      <form noValidate onSubmit={handleSubmit(onValid, onInvalid)}>
-        <Stack gap={6}>
-          {/* Identité */}
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-            <Field.Root invalid={!!errors.firstName} required>
-              <Field.Label>Prénom</Field.Label>
-              <Input placeholder="Ada" {...register("firstName")} />
-              <Field.ErrorText>{errors.firstName?.message}</Field.ErrorText>
-            </Field.Root>
-
-            <Field.Root invalid={!!errors.lastName} required>
-              <Field.Label>Nom</Field.Label>
-              <Input placeholder="Lovelace" {...register("lastName")} />
+      <Toaster />
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack gap={6} align="stretch">
+          {/* Nom, Prénon */}
+          <Group>
+            <Field.Root invalid={!!errors.lastName}>
+              <Field.Label>
+                Nom <Field.RequiredIndicator />
+              </Field.Label>
+              <Input {...register("lastName", { required: "Nom obligatoire" })} />
               <Field.ErrorText>{errors.lastName?.message}</Field.ErrorText>
             </Field.Root>
-          </SimpleGrid>
-
-           <Field.Root invalid={!!errors.studyLevel} required>
-            <Field.Label>Niveau d’études</Field.Label>
-            <Controller
-              control={control}
-              name="studyLevel"
-              render={({ field }) => (
-                <Select.Root
-                  collection={studyLevelCollection}
-                  onValueChange={(v) => field.onChange(v || undefined)}
-                  size="md"
-                >
-                  <Select.Control>
-                    <Select.Trigger>
-                      <Select.ValueText placeholder="—" />
-                    </Select.Trigger>
-                    <Select.Indicator />
-                  </Select.Control>
-                  <Select.Positioner>
-                    <Select.Content>
-                      {studyLevelCollection.items.map((studyLevel) => (
-                        <Select.Item item={studyLevel} key={studyLevel.value}>
-                          {studyLevel.label}
-                          <Select.ItemIndicator />
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Positioner>
-                </Select.Root>
-              )}
-            />
-            <Field.ErrorText>{errors.studyLevel?.message}</Field.ErrorText>
-          </Field.Root>
-
-          {/* Études
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-            <Field.Root invalid={!!errors.studyLevel} required>
-              <Field.Label>Niveau d’études</Field.Label>
-              <Select placeholder="—" {...register("studyLevel")}>
-                {STUDY_LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>{lvl}</option>
-                ))}
-              </Select>
-              <Field.ErrorText>{errors.studyLevel?.message}</Field.ErrorText>
+            <Field.Root invalid={!!errors.firstName}>
+              <Field.Label>
+                Prénom <Field.RequiredIndicator />
+              </Field.Label>
+              <Input {...register("firstName", { required: "Prénom obligatoire" })} />
+              <Field.ErrorText>{errors.firstName?.message}</Field.ErrorText>
             </Field.Root>
+          </Group>
 
-            {/* Pays 
-            <Field.Root invalid={!!errors.country} required>
-              <Field.Label>Pays</Field.Label>
-              <Select {...register("country")}>
-                {COUNTRIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </Select>
-              <Field.ErrorText>{errors.country?.message}</Field.ErrorText>
-            </Field.Root>
-          </SimpleGrid> */}
-
-          {/* (Optionnel) Email + Téléphone */}
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+          {/* Email, Téléphone */}
+          <Group>
             <Field.Root invalid={!!errors.email}>
               <Field.Label>Email</Field.Label>
-              <Input type="email" placeholder="ada@example.org" {...register("email")} />
+              <Input
+                type="email"
+                {...register("email", {
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Email invalide",
+                  },
+                })}
+              />
               <Field.ErrorText>{errors.email?.message}</Field.ErrorText>
             </Field.Root>
-
             <Field.Root invalid={!!errors.phone}>
-              <Field.Label>Téléphone</Field.Label>
-              <Input placeholder="+33 6 12 34 56 78" {...register("phone")} />
+              <Field.Label>Téléphone <Field.RequiredIndicator /></Field.Label>
+              <Input
+                type="tel"
+                placeholder="Ex: +33 6 12 34 56 78"
+                {...register("phone", {
+                  required: "Téléphone obligatoire",
+                  setValueAs: (v: string) => v.trim(),
+                  pattern: {
+                    value: /^(0[1-9](?:[\s.-]?\d{2}){4}|\+\d{1,3}[\d\s.-]{4,14})$/, // accepte + et 6 à 15 chiffres
+                    message: "Numéro de téléphone invalide",
+                  },
+                })}
+              />
               <Field.ErrorText>{errors.phone?.message}</Field.ErrorText>
             </Field.Root>
-          </SimpleGrid>
+          </Group>
 
-          <Button type="submit" colorScheme="blue" loading={isSubmitting}>
+          {/* Ville, CP et Pays */}
+          <Group>
+            <Field.Root invalid={!!errors.city}>
+              <Field.Label>Ville <Field.RequiredIndicator /></Field.Label>
+              <Input
+                type="text"
+                placeholder="Ex: Paris"
+                {...register("city", {
+                  required: "Ville obligatoire",
+                  maxLength: { value: 100, message: "Nom de ville trop long" },
+                })}
+              />
+              <Field.ErrorText>{errors.city?.message}</Field.ErrorText>
+            </Field.Root>
+            <Field.Root invalid={!!errors.postalCode}>
+              <Field.Label>Code postal <Field.RequiredIndicator /></Field.Label>
+              <Input
+                type="text"
+                placeholder="Ex: 75001"
+                {...register("postalCode", {
+                  required: "Code postal obligatoire",
+                  pattern: {
+                    value: /^(\d{5}(?:\s?[A-Za-z0-9-]*)?|[A-Za-z0-9-]{3,10})$/,
+                    message: "Code postal invalide",
+                  },
+                })}
+              />
+              <Field.ErrorText>{errors.postalCode?.message}</Field.ErrorText>
+            </Field.Root>
+
+            <Field.Root invalid={!!errors.department}>
+              <Field.Label>Pays <Field.RequiredIndicator /></Field.Label>
+              <Input
+                type="text"
+                placeholder="Ex: France"
+                {...register("country", {
+                  required: "Pays obligatoire",
+                })}
+              />
+              <Field.ErrorText>{errors.country?.message}</Field.ErrorText>
+            </Field.Root>
+          </Group>
+
+          {/* Niveau d'étude et spécialités */}
+          <Group>
+            <Controller
+              name="studyLevel"
+              control={control}
+              rules={{ required: "Niveau d'étude obligatoire" }}
+              render={({ field, fieldState }) => (
+                <Field.Root invalid={!!fieldState.error}>
+                  <Select.Root
+                    collection={studyLevelOptions}
+                    value={field.value ? [field.value] : []}
+                    onValueChange={(details) => field.onChange(details.value[0])}
+                    onBlur={field.onBlur}
+                  >
+                    <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
+                    <Select.Label>Niveau d'étude</Select.Label>
+                    <Select.Control>
+                      <Select.Trigger>
+                        <Select.ValueText placeholder="Sélectionnez un niveau d'étude" />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner>
+                        <Select.Content>
+                          {studyLevelOptions.items.map((opt) => (
+                            <Select.Item item={opt} key={opt.value}>
+                              {opt.label}
+                              <Select.ItemIndicator />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                  <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
+                </Field.Root>
+              )}
+            />
+
+
+            {(isHighSchool) && (
+              <Controller
+                name="specialties"
+                control={control}
+                rules={{ required: "Choisis au moins une spécialité" }}
+                render={({ field, fieldState }) => (
+                  <Field.Root invalid={!!fieldState.error}>
+                    <Select.Root
+                      multiple
+                      collection={specialtiesOptions}
+                      value={field.value ?? []}                 // RHF stocke un string[]
+                      onValueChange={(details) => field.onChange(details.value)}
+                      onBlur={field.onBlur}
+                    >
+                      <Select.HiddenSelect
+                        name={field.name}
+                        value={field.value ?? []}
+                        multiple
+                      />
+                      <Select.Label>Spécialités</Select.Label>
+                      <Select.Control>
+                        <Select.Trigger>
+                          <Select.ValueText placeholder="Choisis tes spécialités" />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner>
+                          <Select.Content>
+                            {specialtiesOptions.items.map((s) => (
+                              <Select.Item item={s} key={s.value}>
+                                {s.label}
+                                <Select.ItemIndicator />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                    <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
+                  </Field.Root>
+                )}
+              />
+            )}
+
+            {(!isHighSchool) && (
+              <Field.Root invalid={!!errors.diplomaName}>
+                <Field.Label>
+                  Diplome obtenu <Field.RequiredIndicator />
+                </Field.Label>
+                <Input {...register("diplomaName", { required: "Dilplôme obligatoire" })} />
+                <Field.ErrorText>{errors.diplomaName?.message}</Field.ErrorText>
+              </Field.Root>
+            )}
+          </Group>
+
+          {/* Section et année souhaitée */}
+          <Group>
+            <Controller
+              name="program"
+              control={control}
+              rules={{ required: "Programme obligatoire" }}
+              render={({ field, fieldState }) => (
+                <Field.Root invalid={!!fieldState.error}>
+                  <Select.Root
+                    collection={programOptions}
+                    value={field.value ? [field.value] : []}
+                    onValueChange={(details) => field.onChange(details.value[0])}
+                    onBlur={field.onBlur}
+                  >
+                    <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
+                    <Select.Label>Programme</Select.Label>
+                    <Select.Control>
+                      <Select.Trigger>
+                        <Select.ValueText placeholder="Sélectionnez un Programme" />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner>
+                        <Select.Content>
+                          {programOptions.items.map((opt) => (
+                            <Select.Item item={opt} key={opt.value}>
+                              {opt.label}
+                              <Select.ItemIndicator />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                  <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
+                </Field.Root>
+              )}
+            />
+
+            <Controller
+              name="campus"
+              control={control}
+              rules={{ required: "Campus obligatoire" }}
+              render={({ field, fieldState }) => (
+                <Field.Root invalid={!!fieldState.error}>
+                  <Select.Root
+                    collection={campusOptions}
+                    value={field.value ? [field.value] : []}
+                    onValueChange={(details) => field.onChange(details.value[0])}
+                    onBlur={field.onBlur}
+                  >
+                    <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
+                    <Select.Label>Campus</Select.Label>
+                    <Select.Control>
+                      <Select.Trigger>
+                        <Select.ValueText placeholder="Sélectionnez un campus" />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner>
+                        <Select.Content>
+                          {campusOptions.items.map((opt) => (
+                            <Select.Item item={opt} key={opt.value}>
+                              {opt.label}
+                              <Select.ItemIndicator />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                  <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
+                </Field.Root>
+              )}
+            />
+
+            <Controller
+              name="year"
+              control={control}
+              rules={{ required: "Année obligatoire" }}
+              render={({ field, fieldState }) => (
+                <Field.Root invalid={!!fieldState.error}>
+                  <Select.Root
+                    collection={yearOptions}
+                    value={field.value ? [field.value] : []}
+                    onValueChange={(details) => field.onChange(details.value[0])}
+                    onBlur={field.onBlur}
+                  >
+                    <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
+                    <Select.Label>Année</Select.Label>
+                    <Select.Control>
+                      <Select.Trigger>
+                        <Select.ValueText placeholder="Sélectionnez une année" />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner>
+                        <Select.Content>
+                          {yearOptions.items.map((opt) => (
+                            <Select.Item item={opt} key={opt.value}>
+                              {opt.label}
+                              <Select.ItemIndicator />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                  <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
+                </Field.Root>
+              )}
+            />
+          </Group>
+
+          <Group>
+            {hasToChooseExpertTrack && (
+              <Controller
+                name="expertTrack"
+                control={control}
+                rules={{ required: "Option obligatoire" }}
+                render={({ field, fieldState }) => (
+                  <Field.Root invalid={!!fieldState.error}>
+                    <Select.Root
+                      collection={expertTrackOptions}
+                      value={field.value ? [field.value] : []}
+                      onValueChange={(details) => field.onChange(details.value[0])}
+                      onBlur={field.onBlur}
+                    >
+                      <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
+                      <Select.Label>Option</Select.Label>
+                      <Select.Control>
+                        <Select.Trigger>
+                          <Select.ValueText placeholder="Sélectionnez une option" />
+                        </Select.Trigger>
+                        <Select.IndicatorGroup>
+                          <Select.Indicator />
+                        </Select.IndicatorGroup>
+                      </Select.Control>
+                      <Portal>
+                        <Select.Positioner>
+                          <Select.Content>
+                            {expertTrackOptions.items.map((opt) => (
+                              <Select.Item item={opt} key={opt.value}>
+                                {opt.label}
+                                <Select.ItemIndicator />
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Positioner>
+                      </Portal>
+                    </Select.Root>
+                    <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
+                  </Field.Root>
+                )}
+              />
+            )}
+            {hasToChooseInternational && (
+              <Controller
+                name="isInternational"
+                control={control}
+                defaultValue={false}
+                render={({ field }) => (
+                  <Field.Root>
+                    <Checkbox.Root
+                      checked={field.value}
+                      onCheckedChange={(e) => field.onChange(!!e.checked)}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control />
+                      <Checkbox.Label>Parcours international</Checkbox.Label>
+                    </Checkbox.Root>
+                  </Field.Root>
+                )}
+              />
+            )}
+            {hasToChooseCfa && (
+              <Controller
+                name="isCfa"
+                control={control}
+                defaultValue={false}
+                render={({ field }) => (
+                  <Field.Root>
+                    <Checkbox.Root
+                      checked={field.value}
+                      onCheckedChange={(e) => field.onChange(!!e.checked)}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control />
+                      <Checkbox.Label>Parcours CFA</Checkbox.Label>
+                    </Checkbox.Root>
+                  </Field.Root>
+                )}
+              />
+            )}
+          </Group>
+
+          <Button
+            type="submit"
+            loading={isSubmitting || mutation.isPending}
+            colorScheme="blue"
+          >
             Enregistrer
           </Button>
         </Stack>
-      </form>
-      <Toaster />
+      </form >
     </>
   )
+
 }
 
+export default LeadForm
 
-export default LeadForm;
+const programOptions = enumToCollection(Program);
+const studyLevelOptions = enumToCollection(StudyLevel);
+const expertTrackOptions = enumToCollection(ExpertTrack);
+const specialtiesOptions = enumToCollection(Specialties);

@@ -1,20 +1,49 @@
-import { getAllItems } from "@/store/db";
+import { getDBPromise, STORE_NAME } from "@/store/db";
 
 // Repository key factory
 type BDType = {
 	value: string;
 };
-
 export const ExhibitionBDType: BDType = { value: 'exhibition' };
 export const LeadBDType: BDType = { value: 'lead' };
 
-// Bd mothods
+// Bd methods
+export const read = async (type: BDType, filters?: string[]) => {
+  const db = await getDBPromise();
+  const tx = db.transaction(STORE_NAME, "readonly");
+  const store = tx.objectStore(STORE_NAME);
+  const index = store.index("type_idx");
 
-export const read = async (type: BDType, filters?: [string]) => (await getAllItems()).filter(item => item.type === type.value && (!filters || filters.includes(item.id)));
-export const readOne = async (type: BDType, id: string) => (await getAllItems()).find(item => item.type === type.value && item.id === id);
+  let items = await index.getAll(type.value);
+
+  if (filters) {
+    items = items.filter((item) => filters.includes(item.id));
+  }
+
+  await tx.done;
+  return items;
+};
+
+export const readOne = async (type: BDType, id: string) => {
+  const db = await getDBPromise();
+  const tx = db.transaction(STORE_NAME, "readonly");
+  const store = tx.objectStore(STORE_NAME);
+  const index = store.index("type_idx");
+
+  const items = await index.getAll(type.value);
+  await tx.done;
+  return items.find((item) => item.id === id);
+};
+
+
+
 export const create = async <T>(type: BDType, data: T) => {
-	const allItems = await getAllItems();
-	const newItem = { ...data, type: type.value };
-	allItems.push(newItem);
-	return newItem;
+  const db = await getDBPromise();
+  const newItem = {
+    ...data,
+    type: type.value,
+    id: crypto.randomUUID(), // id unique pour chaque objet
+  };
+  await db.add(STORE_NAME, newItem); // persiste l’objet dans IndexedDB
+  return newItem;
 };

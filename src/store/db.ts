@@ -1,15 +1,16 @@
 import { openDB } from 'idb'
 
-const dbPromise = openDB('app-prospect-db', 1, {
-  upgrade(db) {
-    if (!db.objectStoreNames.contains('items')) {
-      const store = db.createObjectStore('items', { keyPath: 'id' })
-      store.createIndex('by-updatedAt', 'updatedAt')
-    }
-  }
-})
+export const DB_NAME = "app-prospect-db";
+export const STORE_NAME = "leads";
 
-export const putItem = async (item: { id: string; value: string | number; updatedAt: number }) =>
-  (await dbPromise).put('items', item)
-
-export const getAllItems = async () => (await dbPromise).getAll('items')
+export const getDBPromise = async () => {
+  return openDB(DB_NAME, 1, {
+    upgrade(db) {
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const store = db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+        store.createIndex('by-updatedAt', 'updatedAt')
+        store.createIndex("type_idx", "type"); 
+      }
+    },
+  });
+}

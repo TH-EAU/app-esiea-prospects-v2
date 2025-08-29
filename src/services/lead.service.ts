@@ -10,6 +10,7 @@ export const GetOneLead = async (id: string) => {
 };
 
 export const CreateLead = (lead: Lead) => {
+    console.log(lead)
     return create<Lead>(LeadBDType, lead);
 }
 
