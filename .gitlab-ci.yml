@@ -1,12 +1,14 @@
 stages: [build, test, typecheck, lint, qa, security, e2e, deploy, badges, report]
 
-# workflow:
-#   rules:  
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-#       when: always
-#     - if: '$CI_PIPELINE_SOURCE == "web" && $CONFIRM == "1"'
-#       when: always  
-#     - when: never
+workflow:
+  rules:  
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always  
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: always
+    - when: never
     
 default:
   interruptible: true
@@ -33,26 +35,27 @@ build:
 ############################
 test:
   stage: test
-  needs: [] # first job
+  needs: [] # first jobs
   script:
     - test -d artifacts/coverage || (mkdir -p artifacts/coverage && echo "no coverage" > artifacts/coverage/README.txt)
     - pnpm vitest run --coverage --no-color #yup seems gitlab regex parser doesent like the ANSI shell color char
-  coverage: '/^All files[^\n]*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*%?\s*\|/mi'
+  coverage: '/^All files[^\n]*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*%?\s*\|/'
   artifacts:
-    when: always
+    paths:
+      - artifacts/coverage/
     reports:
+      junit :
+      - artifacts/junit-report.xml
       coverage_report:
         coverage_format: cobertura
         path: artifacts/coverage/cobertura-coverage.xml
-    paths:
-      - artifacts/coverage/**
     expire_in: 1 month
 
 ############################
 # TYPE-CHECK (tsc)
 ############################
 typecheck:
-  needs: [] # should be only if tests is run
+  needs: [] 
   stage: typecheck
   script:
     - set +e
@@ -64,28 +67,28 @@ typecheck:
     paths: [artifacts/typecheck.exit]
     expire_in: 1 month
 
-############################
-# LINT (eslint)
-############################
+# ############################
+# # LINT (eslint)
+# ############################
 lint:
   stage: lint
+  needs: [] 
   script:
     # 1) JSON pour compter, même si ESLint échoue → on produit un fichier vide
-    - pnpm eslint . --ext .ts,.tsx -f json -o artifacts/eslint-report.json || echo "[]" > artifacts/eslint-report.json
-    - pnpm eslint . --ext .ts,tsx -f eslint-formatter-codeclimate -o artifacts/gl-code-quality-report.json || echo "[]" > artifacts/gl-code-quality-report.json
+    - pnpm eslint . -f json -o artifacts/eslint-report.json || echo "[]" > artifacts/eslint-report.json
+    - pnpm eslint . --no-color --format=@gitlab-formatters/gitlab --output-file=./artifacts/gl-code-quality-report.json
   artifacts:
     when: always
     reports:
       codequality: ./artifacts/gl-code-quality-report.json
-      dotenv: ./artifacts/variables.env
     paths:
       - artifacts/eslint-report.json
       - artifacts/gl-code-quality-report.json
     expire_in: 2 weeks
 
-############################
-# BUNDLE BUDGETS (build + size)
-############################
+# ############################
+# # BUNDLE BUDGETS (build + size)
+# ############################
 bundles:
   stage: qa
   needs:
@@ -99,19 +102,18 @@ bundles:
     paths: [artifacts/bundle.txt]
     expire_in: 1 month
   
-############################
-# ACCESSIBILITÉ (Pa11y)
-############################
+# ############################
+# # ACCESSIBILITÉ (Pa11y)
+# ############################
 a11y:
-  
-  # rules:
-  #   - changes: 
-  #       - "src/**/*"
-  #       - "public/**/*"
-  #       - "vite.config.*"
-  #       - "rc/test/**/*"
-  #     when: always
-  #   - when: never
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: 
+          - "src/**/*"
+          - "public/**/*"
+          - "vite.config.*"
+      when: always
+    - when: never
   stage: qa
   needs:
     - job: build
@@ -132,9 +134,9 @@ a11y:
     expire_in: 1 month
 
 
-############################
-# SECRETS (Gitleaks)
-############################
+# ############################
+# # SECRETS (Gitleaks)
+# ############################
 secrets:
   needs: [] # should be only if tests and type
   stage: security
@@ -149,16 +151,17 @@ secrets:
     paths: [artifacts/gitleaks.json]
     expire_in: 1 month
 
-############################
-# VULNÉRABILITÉS (OSV)
-############################
+# ############################
+# # VULNÉRABILITÉS (OSV)
+# ############################
 osv:
   needs: [] # should be only if tests and type
   stage: security
   rules:
-    - changes:
-        - "pnpm-lock.yaml"
-      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: ["pnpm-lock.yaml"]
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: ["pnpm-lock.yaml"]
     - when: never
   image:
     name: ghcr.io/google/osv-scanner:latest
@@ -172,20 +175,19 @@ osv:
     paths: [artifacts/osv.json]
     expire_in: 1 month
 
-############################
-# E2E OFFLINE (Playwright)
-############################
+# ############################
+# # E2E OFFLINE (Playwright)
+# ############################
 e2e-offline:
-  # rules:
-  #   - changes:
-  #       - "src/**/*"
-  #       - "public/**/*"
-  #       - "vite.config.*"
-  #       - "rc/test/**/*"
-  #       - "playwright.config.*"
-  #       - "tests/e2e/**/*"
-  #     when: never
-  #   - when: never
+  rules:
+    - changes:
+        - "src/**/*"
+        - "public/**/*"
+        - "vite.config.*"
+        - "playwright.config.*"
+        - "tests/e2e/**/*"
+      when: never
+    - when: never
   stage: e2e
   needs: [{ job: build, artifacts: true }]
   image: mcr.microsoft.com/playwright:v1.47.0-jammy
@@ -208,37 +210,37 @@ e2e-offline:
     paths: [playwright-report, artifacts/offline.exit]
     expire_in: 1 month
 
-#############################
-# Déploiement
-#############################
+# #############################
+# # Déploiement
+# #############################
 
-# deploy:static:
-#   stage: deploy
-#   image: alpine:3.20
-#   environment:
-#     name: production
-#   rules:
-#     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-#       when: on_success
-#     - when: never
+# # deploy:static:
+# #   stage: deploy
+# #   image: alpine:3.20
+# #   environment:
+# #     name: production
+# #   rules:
+# #     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+# #       when: on_success
+# #     - when: never
   
-#   needs:
-#     - { job: build, artifacts: true, optional: false }
-#     - { job: lint, artifacts: false, optional: false }
-#     - { job: typecheck, artifacts: false, optional: false }
-#     - { job: build, artifacts: false, optional: false }
-#     - { job: bundles, artifacts: false, optional: false }
-#     - { job: a11y, artifacts: false, optional: false }
-#     - { job: e2e-offline, artifacts: false, optional: false }
-#     - { job: osv, artifacts: false, optional: false }
-#     - { job: secrets, artifacts: false, optional: false }
-#   before_script: [ 'apk add --no-cache openssh-client rsync' ]
-#   script:
-#     - rsync -az --delete dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/
+# #   needs:
+# #     - { job: build, artifacts: true, optional: false }
+# #     - { job: lint, artifacts: false, optional: false }
+# #     - { job: typecheck, artifacts: false, optional: false }
+# #     - { job: build, artifacts: false, optional: false }
+# #     - { job: bundles, artifacts: false, optional: false }
+# #     - { job: a11y, artifacts: false, optional: false }
+# #     - { job: e2e-offline, artifacts: false, optional: false }
+# #     - { job: osv, artifacts: false, optional: false }
+# #     - { job: secrets, artifacts: false, optional: false }
+# #   before_script: [ 'apk add --no-cache openssh-client rsync' ]
+# #   script:
+# #     - rsync -az --delete dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/
 
-#############################
-# Agrégateur UNIQUE des badges
-#############################
+# #############################
+# # Agrégateur UNIQUE des badges
+# #############################
 badges:
   stage: report
   when: always

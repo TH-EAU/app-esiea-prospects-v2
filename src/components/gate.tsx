@@ -1,5 +1,5 @@
-import React, { Suspense } from "react";
 import { Spinner, Stack, Text } from "@chakra-ui/react";
+import React, { Suspense } from "react";
 
 
 

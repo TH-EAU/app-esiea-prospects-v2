@@ -1,9 +1,10 @@
-import { toaster, Toaster } from "@/components/ui/toaster"
-import { useCreateLead } from "@/hooks/lead.mutations"
-import { ExpertTrack, Program, ProgramCampusMap, ProgramYearMap, Specialties, StudyLevel, Year, type Lead } from "@/models/Lead"
-import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection"
 import { Button, Checkbox, Field, Group, Input, Portal, Select, Stack } from "@chakra-ui/react"
 import { Controller, useForm } from "react-hook-form"
+
+import { Toaster,toaster } from "@/components/ui/toaster"
+import { useCreateLead } from "@/hooks/lead.mutations"
+import { ExpertTrack, type Lead,Program, ProgramCampusMap, ProgramYearMap, Specialties, StudyLevel, Year } from "@/models/Lead"
+import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection"
 
 
 const LeadForm = () => {
@@ -168,7 +169,7 @@ const LeadForm = () => {
                     onBlur={field.onBlur}
                   >
                     <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
-                    <Select.Label>Niveau d'étude</Select.Label>
+                    <Select.Label>Niveau d&apos;étude</Select.Label>
                     <Select.Control>
                       <Select.Trigger>
                         <Select.ValueText placeholder="Sélectionnez un niveau d'étude" />

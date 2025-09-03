@@ -1,5 +1,6 @@
 // import { ExhibitionsList } from './views/ExhibitionsList'
 import { Container } from '@chakra-ui/react'
+
 import LeadForm from './views/LeadForm'
 
 function App() {

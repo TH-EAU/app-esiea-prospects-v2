@@ -1,27 +1,36 @@
-import js from '@eslint/js'
-import tseslint from 'typescript-eslint'
-import react from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import jsxA11y from 'eslint-plugin-jsx-a11y'
-import importPlugin from 'eslint-plugin-import'
-import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import js from '@eslint/js';
+import globals from 'globals'
+import tseslint from 'typescript-eslint';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import importPlugin from 'eslint-plugin-import';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 export default [
-  { ignores: ['dist','build','coverage','node_modules'] },
+  { ignores: ['dist', 'build', 'coverage', 'node_modules'] },
+  { 
+    ...js.configs.recommended,
+    files: ['**/*.js'],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       parser: tseslint.parser,
-      parserOptions: { project: ['./tsconfig.json'] }, // enlève si pas de type-checked
+      parserOptions: {
+        project: ['./tsconfig.app.json', './tsconfig.node.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
       ecmaVersion: 'latest',
       sourceType: 'module',
-      globals: { window: 'readonly', document: 'readonly', navigator: 'readonly' },
+      globals: { ...globals.browser, ...globals.node },
     },
     settings: {
       react: { version: 'detect' },
-      'import/resolver': { typescript: { project: './tsconfig.json' } },
+      'import/resolver': {
+        typescript: { project: ['./tsconfig.app.json', './tsconfig.node.json'] },
+      },
     },
-    // 👉 IMPORTANT: on déclare bien le plugin sous la clé "@typescript-eslint"
     plugins: {
       '@typescript-eslint': tseslint.plugin,
       react,
@@ -46,6 +55,10 @@ export default [
       'simple-import-sort/exports': 'warn',
 
       '@typescript-eslint/consistent-type-imports': 'warn',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['warn', {
+        varsIgnorePattern: '^_', argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_',
+      }],
     },
   },
-]
+];
