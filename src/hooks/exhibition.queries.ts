@@ -1,7 +1,9 @@
 
 import { useQuery} from "@tanstack/react-query";
-import { exhibitionKeys } from "./keyFactory";
+
 import { getAllExhibitions, getOneExhibition } from "@/services/exhibition.service";
+
+import { exhibitionKeys } from "./keyFactory";
 
 // Hook pour lister les exhibitions
 export function useExhibitions(filters?: string) {

@@ -1,7 +1,8 @@
 // ExhibitionsListSimple.tsx
-import { Box, Heading, Badge, Text, Stack, SimpleGrid } from "@chakra-ui/react";
-import { useExhibitions } from "@/hooks/exhibition.queries";
+import { Badge, Box, Heading, SimpleGrid,Stack, Text } from "@chakra-ui/react";
+
 import { Gate } from "@/components/gate";
+import { useExhibitions } from "@/hooks/exhibition.queries";
 import type { Exhibition } from "@/models/Exhibition";
 
 export function ExhibitionsList() {

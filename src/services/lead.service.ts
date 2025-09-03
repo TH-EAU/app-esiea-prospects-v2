@@ -1,5 +1,5 @@
 import type { Lead } from "@/models/Lead";
-import { LeadBDType, create, read, readOne } from "@/repositories/indexDb";
+import { create, LeadBDType, read, readOne } from "@/repositories/indexDb";
 
 export const GetAllLead = async () => {
     return await read(LeadBDType);

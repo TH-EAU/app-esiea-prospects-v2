@@ -1,7 +1,9 @@
 
 import { useQuery } from "@tanstack/react-query";
+
+import { GetAllLead, GetLeadByExhibition,GetOneLead } from "@/services/lead.service";
+
 import { leadKeys } from "./keyFactory";
-import { GetAllLead, GetOneLead, GetLeadByExhibition } from "@/services/lead.service";
 
 
 // Hook pour lister les leads
