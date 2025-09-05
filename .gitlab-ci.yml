@@ -1,22 +1,25 @@
-stages: [build, test, typecheck, lint, qa, security, e2e, deploy, badges, report]
+stages: [build,test, codequality, qa, security,  deploy, report]
 
 workflow:
-  rules:  
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: always
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-      when: always  
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: always
-    - when: never
+  rules:
+    # run when push to default branch
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+    # run when mergerequest for the branch of the current MR
+    - if: $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "merge_request_event"
+    # run when manual trigger via RunPipeline
+    - if: $DEPLOY_ENVIRONMENT && $CI_PIPELINE_SOURCE == "web"
     
 default:
   interruptible: true
-  image: node:22-alpine
+  image: 
+    name: node:22-alpine
+    #TODO : add pull policy when available
+    # pull_policy: if-not-present
   before_script:
     - corepack enable
     - pnpm i --frozen-lockfile
 
+# region Build
 ################################
 # BUILD: produit dist/ (artifact)
 ################################
@@ -25,11 +28,13 @@ build:
   needs: [] # first job
   script:
     - pnpm build
+    #TODO : maybe optimize ?
   artifacts:
     when: on_success
     paths: [dist]
     expire_in: 1 month
 
+# region Test
 ############################
 # Test (Vitest+coverage)
 ############################
@@ -38,147 +43,28 @@ test:
   needs: [] # first jobs
   script:
     - test -d artifacts/coverage || (mkdir -p artifacts/coverage && echo "no coverage" > artifacts/coverage/README.txt)
-    - pnpm vitest run --coverage --no-color #yup seems gitlab regex parser doesent like the ANSI shell color char
+    - pnpm vitest run --coverage --no-color #yup  gitlab regex parser doesent like the ANSI shell color chars
   coverage: '/^All files[^\n]*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*%?\s*\|/'
   artifacts:
     paths:
-      - artifacts/coverage/
+      - artifacts/coverage/*
     reports:
       junit :
-      - artifacts/junit-report.xml
+      - artifacts/junit-report.xml #code report for gitlab UI
       coverage_report:
         coverage_format: cobertura
-        path: artifacts/coverage/cobertura-coverage.xml
-    expire_in: 1 month
-
-############################
-# TYPE-CHECK (tsc)
-############################
-typecheck:
-  needs: [] 
-  stage: typecheck
-  script:
-    - set +e
-    - pnpm tsc -p tsconfig.json --noEmit
-    - echo $? > artifacts/typecheck.exit
-    - exit $(cat artifacts/typecheck.exit)
-  artifacts:
-    when: always
-    paths: [artifacts/typecheck.exit]
-    expire_in: 1 month
-
-# ############################
-# # LINT (eslint)
-# ############################
-lint:
-  stage: lint
-  needs: [] 
-  script:
-    # 1) JSON pour compter, même si ESLint échoue → on produit un fichier vide
-    - pnpm eslint . -f json -o artifacts/eslint-report.json || echo "[]" > artifacts/eslint-report.json
-    - pnpm eslint . --no-color --format=@gitlab-formatters/gitlab --output-file=./artifacts/gl-code-quality-report.json
-  artifacts:
-    when: always
-    reports:
-      codequality: ./artifacts/gl-code-quality-report.json
-    paths:
-      - artifacts/eslint-report.json
-      - artifacts/gl-code-quality-report.json
-    expire_in: 2 weeks
-
-# ############################
-# # BUNDLE BUDGETS (build + size)
-# ############################
-bundles:
-  stage: qa
-  needs:
-    - job: build
-      artifacts: true
-  script:
-    - node scripts/bundle-score.mjs # écrit artifacts/bundle.txt (js+css en kB)
-    - test $(cat artifacts/bundle.txt) -le 2000 # budget (à ajuster)
-  artifacts:
-    when: always
-    paths: [artifacts/bundle.txt]
-    expire_in: 1 month
-  
-# ############################
-# # ACCESSIBILITÉ (Pa11y)
-# ############################
-a11y:
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes: 
-          - "src/**/*"
-          - "public/**/*"
-          - "vite.config.*"
-      when: always
-    - when: never
-  stage: qa
-  needs:
-    - job: build
-      artifacts: true
-  image: ghcr.io/puppeteer/puppeteer:22
-  variables:
-    PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
-    CHROME_PATH: /usr/bin/google-chrome
-  before_script: '' #neutralize default
-  script:
-    - npx --yes http-server dist -p 4173 -s & npx --yes wait-on http://127.0.0.1:4173
-    - npx --yes pa11y http://127.0.0.1:4173 --reporter json --config ci/pa11y.config.json > artifacts/pa11y.json || true
-    - node scripts/a11y-score.mjs # écrit artifacts/a11y_issues.txt
-    - test "$(cat artifacts/a11y_issues.txt)" -eq 0 # politique: 0 issue
-  artifacts:
-    when: always
-    paths: [artifacts/pa11y.json, artifacts/a11y_issues.txt]
-    expire_in: 1 month
-
-
-# ############################
-# # SECRETS (Gitleaks)
-# ############################
-secrets:
-  needs: [] # should be only if tests and type
-  stage: security
-  image:
-    name: zricethezav/gitleaks:latest
-    entrypoint: ['']
-  before_script: '' #neutralize default
-  script:
-    - gitleaks detect --no-banner --redact --report-format json --report-path artifacts/gitleaks.json --source .
-  artifacts:
-    when: always
-    paths: [artifacts/gitleaks.json]
-    expire_in: 1 month
-
-# ############################
-# # VULNÉRABILITÉS (OSV)
-# ############################
-osv:
-  needs: [] # should be only if tests and type
-  stage: security
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes: ["pnpm-lock.yaml"]
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes: ["pnpm-lock.yaml"]
-    - when: never
-  image:
-    name: ghcr.io/google/osv-scanner:latest
-    entrypoint: [''] # ⚠️ sinon "sh" est interprété par l’entrypoint
-  before_script: '' #neutralize default
-  script:
-    - /osv-scanner --format=json --lockfile=pnpm-lock.yaml > artifacts/osv.json || true
-    #TODO : should fail when vuln found
-  artifacts:
-    when: always
-    paths: [artifacts/osv.json]
+        path: artifacts/coverage/cobertura-coverage.xml #coverage report in gitlab change/commit UI
     expire_in: 1 month
 
 # ############################
 # # E2E OFFLINE (Playwright)
 # ############################
 e2e-offline:
+  stage: test
+  needs: 
+    - job: build
+      artifacts: true
+  # Run on change in e2e tests and source
   rules:
     - changes:
         - "src/**/*"
@@ -188,9 +74,9 @@ e2e-offline:
         - "tests/e2e/**/*"
       when: never
     - when: never
-  stage: e2e
-  needs: [{ job: build, artifacts: true }]
-  image: mcr.microsoft.com/playwright:v1.47.0-jammy
+  image: 
+    name: mcr.microsoft.com/playwright:v1.47.0-jammy
+    # pull_policy: if-not-present
   before_script:
     # 1) installer pnpm
     - npm i -g pnpm@10.15.0
@@ -210,40 +96,288 @@ e2e-offline:
     paths: [playwright-report, artifacts/offline.exit]
     expire_in: 1 month
 
-# #############################
-# # Déploiement
-# #############################
+#TODO : add stress tests ? Or performance ? (Lighthouse CI ?)
 
-# # deploy:static:
-# #   stage: deploy
-# #   image: alpine:3.20
-# #   environment:
-# #     name: production
-# #   rules:
-# #     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-# #       when: on_success
-# #     - when: never
+#region Codequality
+############################
+# TYPE-CHECK (tsc)
+############################
+typecheck:
+  stage: codequality
+  needs: [] 
+  script:
+    - set +e
+    - pnpm tsc -p tsconfig.json --noEmit
+    - echo $? > artifacts/typecheck.exit
+    - exit $(cat artifacts/typecheck.exit)
+  artifacts:
+    when: always
+    paths: [artifacts/typecheck.exit]
+    expire_in: 1 month
+
+# ############################
+# # LINT (eslint)
+# ############################
+lint:
+  stage: codequality
+  needs: [] 
+  script:
+    # 1) JSON pour compter, même si ESLint échoue → on produit un fichier vide
+    - pnpm eslint . -f json -o artifacts/eslint-report.json || echo "[]" > artifacts/eslint-report.json
+    - pnpm eslint . --no-color --format=@gitlab-formatters/gitlab --output-file=./artifacts/gl-code-quality-report.json
+  artifacts:
+    when: always
+    reports:
+      codequality: ./artifacts/gl-code-quality-report.json
+    paths:
+      - artifacts/eslint-report.json
+      - artifacts/gl-code-quality-report.json
+    expire_in: 2 weeks
+
+#region QA
+# ############################
+# # BUNDLE BUDGETS (build + size)
+# ############################
+bundles:
+  stage: qa
+  needs:
+    - job: build
+      artifacts: true
+  script:
+    - node scripts/bundle-score.mjs # écrit artifacts/bundle.txt (js+css en kB)
+    - test $(cat artifacts/bundle.txt) -le 2000 # FIXME magic number
+  artifacts:
+    when: always
+    paths: [artifacts/bundle.txt]
+    expire_in: 1 month
   
+# ############################
+# # ACCESSIBILITÉ (Pa11y)
+# ############################
+a11y:
+  stage: qa
+  needs:
+    - job: build
+      artifacts: true
+  rules:
+    # run on merge request and only if change in src code 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: 
+          - "src/**/*"
+          - "public/**/*"
+          - "vite.config.*"
+      when: always
+    - when: never
+  image: 
+    name: ghcr.io/puppeteer/puppeteer:22
+    # pull_policy: if-not-present
+  variables:
+    PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+    CHROME_PATH: /usr/bin/google-chrome
+  before_script: '' #neutralize default
+  script:
+    - npx --yes http-server dist -p 4173 -s & npx --yes wait-on http://127.0.0.1:4173
+    - npx --yes pa11y http://127.0.0.1:4173 --reporter json --config ci/pa11y.config.json > artifacts/pa11y.json || true
+    - node scripts/a11y-score.mjs # écrit artifacts/a11y_issues.txt
+    - test "$(cat artifacts/a11y_issues.txt)" -eq 0 # politique: 0 issue
+  artifacts:
+    when: always
+    paths: [artifacts/pa11y.json, artifacts/a11y_issues.txt]
+    expire_in: 1 month
+
+# region Security
+# ############################
+# # SECRETS (Gitleaks)
+# ############################
+secrets:
+  needs: [] # should be only if tests and type
+  stage: security
+  image:
+    name: zricethezav/gitleaks:latest
+    # pull_policy: if-not-present
+    entrypoint: ['']
+  before_script: '' #neutralize default
+  script:
+    - gitleaks detect --no-banner --redact --report-format json --report-path artifacts/gitleaks.json --source .
+  artifacts:
+    when: always
+    paths: [artifacts/gitleaks.json]
+    expire_in: 1 month
+
+# ############################
+# # VULNÉRABILITÉS (OSV)
+# ############################
+osv:
+  stage: security
+  needs: [] # should be only if tests and type
+  rules:
+    # run on merge request or push on main and only on change of pnpm packages
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: ["pnpm-lock.yaml"]
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: ["pnpm-lock.yaml"]
+    - when: never
+  image:
+    name: ghcr.io/google/osv-scanner:latest
+    # pull_policy: if-not-present
+    entrypoint: [''] # ⚠️ sinon "sh" est interprété par l’entrypoint
+  before_script: '' #neutralize default
+  script:
+    - /osv-scanner --format=json --lockfile=pnpm-lock.yaml > artifacts/osv.json || true
+    #TODO : should fail when vuln found
+  artifacts:
+    when: always
+    paths: [artifacts/osv.json]
+    expire_in: 1 month
+  
+# region Deploy
+################################
+# VERSION
+################################
+version:
+  stage: deploy
+  rules:
+  # Deploy only on main
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+  needs: []
+  before_script:
+    - apk add --no-cache git curl
+  script: 
+    - last=$(git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0)
+    - 'echo "Last tag: $last"'
+    - url="$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests"
+    # Cherche la MR liée à ce commit et ses labels
+    - |
+      curl -sS --request GET --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+      --url $url > artifacts/mr.json || echo "[]">artifacts/mr.json
+    - node scripts/bump-version.mjs "$last"
+  artifacts:
+    reports:
+      dotenv: artifacts/version.env
+    paths: [artifacts/version.env,artifacts/mr.json]
+    when: always
+    expire_in: 1 month
+
+# #############################
+# Package
+# #############################
+package:
+  stage: deploy
+  needs:
+    - job: version
+      artifacts: true
+    - job: build
+      artifacts: true
+  rules:
+  # Deploy only on main
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+  image: 
+    name: alpine
+    # pull_policy: if-not-present
+    entrypoint: ['']
+  before_script: 
+    - apk add --no-cache zip
+  script:
+    - mkdir -p package
+    - PACKAGE_NAME="esiea-prospects-app-$VERSION.zip"
+    - echo $PACKAGE_NAME
+    - cd dist && zip -r ../package/$PACKAGE_NAME . && cd ..
+    - echo "JOB_ID=$CI_JOB_ID" >> artifacts/job.env
+    - echo "PACKAGE_NAME=$PACKAGE_NAME" >> artifacts/job.env
+  artifacts:
+    paths: [package/$PACKAGE_NAME,artifacts/job.env]
+    expire_in: never
+    reports:
+       dotenv: artifacts/job.env
+
+#############################
+# Déploiement
+#############################
+
+# # deploy:prod:
+# #   stage: deploy
 # #   needs:
+# #     - { job: package, artifacts: true }
+# #     - { job: version,  artifacts: true }
 # #     - { job: build, artifacts: true, optional: false }
+# #     - { job: test, artifacts: false, optional: false }
+# #     - { job: e2e-offline, artifacts: false, optional: false }
 # #     - { job: lint, artifacts: false, optional: false }
 # #     - { job: typecheck, artifacts: false, optional: false }
 # #     - { job: build, artifacts: false, optional: false }
 # #     - { job: bundles, artifacts: false, optional: false }
-# #     - { job: a11y, artifacts: false, optional: false }
-# #     - { job: e2e-offline, artifacts: false, optional: false }
-# #     - { job: osv, artifacts: false, optional: false }
+# #     - { job: a11y, artifacts: false, optional: true }
+# #     - { job: osv, artifacts: false, optional: true }
 # #     - { job: secrets, artifacts: false, optional: false }
+# #   environment:
+# #     name: production
+# #   rules:
+# #     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
 # #   before_script: [ 'apk add --no-cache openssh-client rsync' ]
 # #   script:
-# #     - rsync -az --delete dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/
+# #     - rsync -az --delete dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/current/
+# #     - ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST "sudo systemctl reload nginx || true"
 
-# #############################
-# # Agrégateur UNIQUE des badges
-# #############################
+#############################
+# Release package
+#############################
+release:gitlab:
+  stage: deploy
+  needs:
+    - job: version
+      artifacts: true
+    - job: package
+      artifacts: true
+    - job: test
+      artifacts: true
+    - job: e2e-offline
+      artifacts: false
+      optional: true
+    - job: lint
+      artifacts: false
+    - job: typecheck
+      artifacts: false
+    - job: bundles
+      artifacts: false
+    - job: a11y
+      artifacts: false
+      optional: true
+    - job: osv
+      artifacts: false
+      optional: true
+    - job: secrets
+      artifacts: false
+      optional: false
+  rules:
+    #release only on main
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+  image: 
+    name: registry.gitlab.com/gitlab-org/release-cli:latest
+    # pull_policy: if-not-present
+    entrypoint: ['']
+  before_script: ''
+  script:
+    - echo "Create Release $VERSION using $PACKAGE_NAME from Job $JOB_ID" 
+  release:
+    name: 'ESIEA Prospects App : v$VERSION'
+    tag_name: '$TAG'
+    ref: '$CI_COMMIT_SHA'
+    description: 'Release v$VERSION' #TODO add deploy url here https://prospects.esiea.fr/
+    assets:
+      links:
+        - name: $PACKAGE_NAME
+          url: "$CI_SERVER_URL/$CI_PROJECT_PATH/-/jobs/$JOB_ID/artifacts/raw/package/$PACKAGE_NAME?job=package"
+          link_type : 'package'
+
+#region Report
+#############################
+# Agrégateur UNIQUE des badges
+#############################
 badges:
   stage: report
-  when: always
   needs:
     - { job: lint, artifacts: true, optional: true }
     - { job: typecheck, artifacts: true, optional: true }
@@ -253,6 +387,7 @@ badges:
     - { job: e2e-offline, artifacts: true, optional: true }
     - { job: osv, artifacts: true, optional: true }
     - { job: secrets, artifacts: true, optional: true }
+  when: always
   script:
     - mkdir -p artifacts/badges
     # 1) Lint
@@ -279,13 +414,6 @@ report:
   stage: report
   needs:
     - { job: badges, artifacts: true }
-    - { job: lint, artifacts: true, optional: true }
-    - { job: typecheck, artifacts: true, optional: true }
-    - { job: bundles, artifacts: true, optional: true }
-    - { job: a11y, artifacts: true, optional: true }
-    - { job: e2e-offline, artifacts: true, optional: true }
-    - { job: osv, artifacts: true, optional: true }
-    - { job: secrets, artifacts: true, optional: true }
   script:
     - node scripts/aggregate-report.mjs
   artifacts:
