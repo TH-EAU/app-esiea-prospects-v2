@@ -8,8 +8,9 @@
 - **Sec** : [![gitleaks](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/gitleaks.svg?job=badges)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/pipelines?ref=main) [![osv](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/osv.svg?job=badges)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/pipelines?ref=main)
 - **E2E** : [![offline](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/e2e.svg?job=badges)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/pipelines?ref=main) 
 - **Build** : [![Build](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/commits/main)
+[![Latest Release](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/releases)
 
-This repository is a project for the ESIEA school, aimed at providing marketing team an simple android App using ReactNative to collect prospects info during events.
+This repository is a project for the ESIEA school, aimed at providing marketing team an simple PWA using ReactNative to collect prospects info during events (fairs, open days, etc.). The app communicates with HubSpot CRM via its API to store the collected data.
 
 ## Dev Requirement
 
@@ -58,8 +59,10 @@ pnpm test
 
 ### Build release
 
-The output will be on `dist/`
+The output will be on `dist/`. Releases artifacts are available [here](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/releases)
 
 ```bash
 pnpm run build
 ```
+
+Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the version, set the Merge Request label to `release:major | release:minor | release:patch`. A fallback uses `#major/#minor/#patch` keywords in the last commit message. Higher release level win.
