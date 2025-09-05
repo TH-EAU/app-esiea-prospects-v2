@@ -14,10 +14,10 @@ export function useExhibitions(filters?: string) {
 }
 
 // Hook pour obtenir le détail d'une exhibition
-export function useExhibition(id: string) {
+export function useExhibition(id: string, enabled: boolean) {
 	return useQuery({
 		queryKey: exhibitionKeys.detail(id),
 		queryFn: () => getOneExhibition(id),
-		enabled: !!id,
+		enabled,
 	});
 }

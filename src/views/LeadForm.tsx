@@ -1,9 +1,10 @@
 import { Button, Checkbox, Field, Group, Input, Portal, Select, Stack } from "@chakra-ui/react"
 import { Controller, useForm } from "react-hook-form"
+import { useNavigate, useParams } from "react-router"
 
-import { Toaster,toaster } from "@/components/ui/toaster"
+import { useToastContext } from "@/contexts/ToastContext"
 import { useCreateLead } from "@/hooks/lead.mutations"
-import { ExpertTrack, type Lead,Program, ProgramCampusMap, ProgramYearMap, Specialties, StudyLevel, Year } from "@/models/Lead"
+import { ExpertTrack, type Lead, Program, ProgramCampusMap, ProgramYearMap, Specialties, StudyLevel, Year } from "@/models/Lead"
 import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection"
 
 
@@ -13,6 +14,11 @@ const LeadForm = () => {
       country: 'FR'
     }
   })
+
+  const { createToast } = useToastContext()
+
+  const { exhibitionId } = useParams();
+  let navigate = useNavigate();
 
   const studyLevel = watch("studyLevel")
   const isHighSchool = !!studyLevel && [
@@ -36,20 +42,20 @@ const LeadForm = () => {
   const hasToChooseCfa = !!program && !!year && program === Program.ingenieur && [
     Year["3A"],
     Year["4A"],
-    Year["5A"]
   ].includes(year)
 
   const mutation = useCreateLead();
 
   const onSubmit = (data: Lead) => {
-    console.log(data)
+    data.exhibitionId = exhibitionId || ""
     mutation.mutate(data, {
       onSuccess: () => {
-        toaster.create({ type: "success", title: "success", description: "Le prospect à été créé avec succès !" })
+        createToast("success", "success", "Le prospect à été créé avec succès !")
         reset()
+        navigate(`/prospects/${exhibitionId}`)
       },
       onError: (e: Error) => {
-        toaster.create({ type: "error", title: "error", description: e.message })
+        createToast("error", "error", e.message)
       }
     });
   };
@@ -57,7 +63,6 @@ const LeadForm = () => {
 
   return (
     <>
-      <Toaster />
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack gap={6} align="stretch">
           {/* Nom, Prénon */}

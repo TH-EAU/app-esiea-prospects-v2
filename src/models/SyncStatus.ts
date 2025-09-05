@@ -1,4 +1,4 @@
 export enum SyncStatus {
-  "pending",
-  "synced",
+  PENDING = "pending",
+  SYNCED = "synced",
 }
