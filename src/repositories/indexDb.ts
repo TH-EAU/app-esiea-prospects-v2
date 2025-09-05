@@ -8,7 +8,10 @@ export const ExhibitionBDType: BDType = { value: 'exhibition' };
 export const LeadBDType: BDType = { value: 'lead' };
 
 // Bd methods
-export const read = async (type: BDType, filters?: string[]) => {
+export const read = async (
+  type: BDType,
+  filters?: { field: string; values: string[] }
+) => {
   const db = await getDBPromise();
   const tx = db.transaction(STORE_NAME, "readonly");
   const store = tx.objectStore(STORE_NAME);
@@ -17,12 +20,14 @@ export const read = async (type: BDType, filters?: string[]) => {
   let items = await index.getAll(type.value);
 
   if (filters) {
-    items = items.filter((item) => filters.includes(item.id));
+    const { field, values } = filters;
+    items = items.filter((item) => values.includes(item[field]));
   }
 
   await tx.done;
   return items;
 };
+
 
 export const readOne = async (type: BDType, id: string) => {
   const db = await getDBPromise();
@@ -42,7 +47,7 @@ export const create = async <T>(type: BDType, data: T) => {
   const newItem = {
     ...data,
     type: type.value,
-    id: crypto.randomUUID(), // id unique pour chaque objet
+    uuid: crypto.randomUUID(), // id unique pour chaque objet
   };
   await db.add(STORE_NAME, newItem); // persiste l’objet dans IndexedDB
   return newItem;

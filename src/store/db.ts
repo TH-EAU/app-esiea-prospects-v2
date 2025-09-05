@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 
 export const DB_NAME = "app-prospect-db";
-export const STORE_NAME = "leads";
+export const STORE_NAME = "items";
 
 export const getDBPromise = async () => {
   return openDB(DB_NAME, 1, {

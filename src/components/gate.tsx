@@ -1,25 +1,34 @@
-import { Spinner, Stack, Text } from "@chakra-ui/react";
-import React, { Suspense } from "react";
+import { Alert, Center, Spinner } from "@chakra-ui/react";
+import React from "react";
 
 
 
 export function Gate({
+  error,
+  isLoading,
   children,
 }: {
-  children: React.ReactNode;
+  error: Error | null,
+  isLoading: boolean
+  children: React.ReactNode,
 }) {
-  return (
-      <Suspense
-        fallback={ 
-            <Stack gap={3} align="center" py={6}>
-              <Spinner />
-              <Text color="gray.600" fontSize="sm">
-                Chargement…
-              </Text>
-            </Stack>
-          }
-      >
-        {children}
-      </Suspense>
-  );
+  if (isLoading) {
+    return (
+      <Center>
+        <Spinner />
+      </Center>
+    )
+  }
+
+  if (error) {
+    return (
+      <Alert.Root status="error" title="Erreur lors du chargement des salons">
+        <Alert.Indicator />
+        <Alert.Title>Erreur lors du chargement des salons</Alert.Title>
+      </Alert.Root>
+    )
+  }
+
+  else return (<>{children}</>)
+
 }

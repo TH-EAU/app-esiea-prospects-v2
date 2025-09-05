@@ -41,6 +41,9 @@ export type Lead =  {
 
   // (optionnel pour sync serveur)
   remoteId?: string;
+
+  // obligatoire
+  exhibitionId: string;
 };
 
 export enum StudyLevel {
@@ -103,9 +106,9 @@ export const ProgramCampusMap: Record<Program, Campus[]> = {
 };
 
 export const ProgramYearMap: Record<Program, Year[]> = {
-  [Program.ingenieur]: [Year["1A"], Year["2A"], Year["3A"], Year["4A"], Year["5A"]],
+  [Program.ingenieur]: [Year["1A"], Year["2A"], Year["3A"], Year["4A"]],
   [Program.bachelor]: [Year["1A"]],
-  [Program.expert]: [Year["1A"], Year["2A"], Year["3A"], Year["4A"], Year["5A"]],
+  [Program.expert]: [Year["1A"], Year["2A"], Year["3A"], Year["4A"]],
   [Program.badge]: [Year["1A"]],
   [Program["ms-sis"]]: [Year["1A"]]
 }

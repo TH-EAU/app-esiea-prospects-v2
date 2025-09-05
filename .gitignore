@@ -30,3 +30,7 @@ artifacts/*
 !artifacts/.gitkeep
 !artifacts/badges/.gitkeep
 reports/*
+
+
+#env
+.env

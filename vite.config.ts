@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
-const base = '/dist/'
+// const base = '/dist/'
 
 function forbidTestImports(): Plugin {
   // marche Windows/Linux
@@ -22,7 +22,6 @@ function forbidTestImports(): Plugin {
 }
 
 export default defineConfig(() => ({
-  base,
   plugins: [
     react(),
     tsconfigPaths(),
@@ -52,6 +51,6 @@ export default defineConfig(() => ({
         ]
       }
     }),
-    forbidTestImports(), 
+    forbidTestImports(),
   ],
 }))
