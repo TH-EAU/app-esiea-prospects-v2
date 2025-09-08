@@ -1,43 +1,93 @@
-import { Box, Button, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { ActionBar, Box, Breadcrumb, Button, Checkbox, CheckboxCard, Heading, HStack, IconButton, Portal, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { Link, useParams } from "react-router";
-
 import { Gate } from "@/components/gate";
-import { Toaster } from "@/components/ui/toaster";
 import { useLeadsByExhibition } from "@/hooks/lead.queries";
 import type { Lead } from "@/models/Lead";
+import { IoIosAdd, IoMdCloud, IoMdCloudUpload, IoMdMore, IoMdRocket, IoMdTrash } from "react-icons/io";
+import { useState } from "react";
+import { SyncStatus } from "@/models/SyncStatus";
 
 const LeadList = () => {
 
     const { id } = useParams()
     const { data, error, isLoading } = useLeadsByExhibition(id!)
+    const [checked, setChecked] = useState<string[]>([])
 
     return (
         <>
-            <Toaster />
-            <Heading size="md" mb={4}>
-                Prospects
-            </Heading>
-            <Link to={`/prospects/new/${id}`}>
-                <Button>Nouveau prospect</Button>
-            </Link >
-            <Button>Synchroniser</Button>
+            <Breadcrumb.Root>
+                <Breadcrumb.List>
+                    <Breadcrumb.Item>
+                        <Link to="/">
+                            <Breadcrumb.Link>Salons</Breadcrumb.Link>
+                        </Link>
+                    </Breadcrumb.Item>
+                    <Breadcrumb.Separator />
+                    <Breadcrumb.Item>
+                        <Link to="/">
+                            <Breadcrumb.Link>{id}</Breadcrumb.Link>
+                        </Link>
+                    </Breadcrumb.Item>
+                </Breadcrumb.List>
+            </Breadcrumb.Root >
+            <ActionBar.Root open={checked.length > 0} >
+                <Portal>
+                    <ActionBar.Positioner>
+                        <ActionBar.Content>
+                            <Button color="red.400" variant="outline" size="sm">
+                                <IoMdTrash />
+                                Supprimer
+                            </Button>
+                            <ActionBar.Separator />
+                            <ActionBar.SelectionTrigger>
+                                {checked.length} Séléctionné(s)
+                            </ActionBar.SelectionTrigger>
+                            <ActionBar.Separator />
+                            <Button variant="outline" size="sm">
+                                <IoMdCloudUpload />
+                                Synchroniser
+                            </Button>
+                        </ActionBar.Content>
+                    </ActionBar.Positioner>
+                </Portal>
+            </ActionBar.Root >
+            <HStack justify="space-between" alignItems="center">
+                <Heading size="md" mb={4}>
+                    Prospects
+                </Heading>
+
+            </HStack>
+            <HStack>
+                <Checkbox.Root size="sm" >
+                    <Checkbox.HiddenInput />
+                    <Checkbox.Control />
+                    <Checkbox.Label>Tout sélectionner</Checkbox.Label>
+                </Checkbox.Root>
+
+                <HStack justify="right" w="full">
+                    <Link to={`/prospects/new/${id}`} >
+                        <Button variant="ghost" >
+                            <IoIosAdd />
+                            Nouveau prospect
+                        </Button>
+                    </Link >
+                </HStack>
+            </HStack>
+
             <Gate isLoading={isLoading} error={error} >
                 <Box>
+
                     <SimpleGrid gap={2}>
                         {data?.map((lead: Lead) => (
-
-                            <Box key={lead.id} p={3} borderWidth="1px" borderRadius="md">
-                                <Stack direction="row" justify="space-between" align="center">
-                                    <Box>
-                                        <Text fontWeight="semibold">{lead.firstName} {lead.lastName}</Text>
-
-                                    </Box>
-
-                                </Stack>
-                            </Box>
-
+                            <LeadCard
+                                key={lead.id}
+                                lead={lead}
+                                checked={checked}
+                                setChecked={setChecked}
+                            />
                         ))}
                     </SimpleGrid>
+
                 </Box>
             </Gate>
         </>
@@ -45,3 +95,51 @@ const LeadList = () => {
 }
 
 export default LeadList
+
+
+const LeadCard = ({
+    lead,
+    checked,
+    setChecked,
+}: {
+    lead: Lead;
+    checked: string[];
+    setChecked: React.Dispatch<React.SetStateAction<string[]>>;
+}) => {
+    const isChecked = checked.includes(lead.id);
+
+    const handleCheckChange = (e: any) => {
+        if (e.checked) {
+            setChecked((prev) => [...prev, lead.id]);
+        } else {
+            setChecked((prev) => prev.filter((id) => id !== lead.id));
+        }
+    };
+
+    return (
+        <CheckboxCard.Root checked={isChecked} onCheckedChange={handleCheckChange} variant="subtle" background="transparent" border="1px solid #ddd" colorPalette="blue" >
+            <CheckboxCard.HiddenInput />
+            <CheckboxCard.Control>
+                <Stack w="full" direction="row" justify="space-between" align="center">
+                    <HStack>
+
+                        <CheckboxCard.Indicator />
+                        <Box>
+                            <Text fontWeight="semibold">
+                                {lead.firstName} {lead.lastName}
+                            </Text>
+                        </Box>
+                    </HStack>
+                    <HStack>
+                        <Box as="span" color={lead.status === SyncStatus.SYNCED ? "orange.400" : "grey.500"}>
+                            <IoMdCloud />
+                        </Box>
+                        <IconButton variant="ghost">
+                            <IoMdMore />
+                        </IconButton>
+                    </HStack>
+                </Stack>
+            </CheckboxCard.Control>
+        </CheckboxCard.Root>
+    );
+};
