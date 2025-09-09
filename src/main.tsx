@@ -30,7 +30,7 @@ createRoot(document.getElementById("root")!).render(
               <Suspense fallback={<h1>ESIEA</h1>}>
                 <Routes>
                   <Route path="/" element={<ExhibitionsList />} />
-                  <Route path="/prospects/:id" element={<LeadList />} />
+                  <Route path="/prospects/:exhibitionId" element={<LeadList />} />
                   <Route path="/prospects/new/:exhibitionId" element={<LeadForm />} />
                 </Routes>
               </Suspense>
