@@ -39,10 +39,6 @@ const ExhibitionCard = ({ exhibition }: { exhibition: Exhibition }) => {
               {new Date(exhibition.createdAt).toLocaleDateString()}
             </Text>
           </Box>
-          {/* <Stack direction="row" align="center">
-            {exhibition.active && <Badge colorScheme="green">Active</Badge>}
-            {exhibition.remoteId && <Badge>Remote</Badge>}
-          </Stack> */}
           <IoIosArrowForward />
         </Stack>
       </Box>
