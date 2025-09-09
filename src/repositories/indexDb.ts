@@ -2,7 +2,7 @@ import { getDBPromise, STORE_NAME } from "@/store/db";
 
 // Repository key factory
 type BDType = {
-	value: string;
+  value: string;
 };
 export const ExhibitionBDType: BDType = { value: 'exhibition' };
 export const LeadBDType: BDType = { value: 'lead' };
@@ -47,8 +47,13 @@ export const create = async <T>(type: BDType, data: T) => {
   const newItem = {
     ...data,
     type: type.value,
-    uuid: crypto.randomUUID(), // id unique pour chaque objet
+    uuid: crypto.randomUUID(),
   };
-  await db.add(STORE_NAME, newItem); // persiste l’objet dans IndexedDB
+  await db.add(STORE_NAME, newItem);
   return newItem;
 };
+
+export const deleteOne = async (id: string) => {
+  const db = await getDBPromise();
+  await db.delete(STORE_NAME, id)
+}

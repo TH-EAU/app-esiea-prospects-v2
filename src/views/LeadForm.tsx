@@ -52,7 +52,7 @@ const LeadForm = () => {
       onSuccess: () => {
         createToast("success", "success", "Le prospect à été créé avec succès !")
         reset()
-        navigate(`/prospects/${exhibitionId}`)
+        navigate(`/thanks/${exhibitionId}`)
       },
       onError: (e: Error) => {
         createToast("error", "error", e.message)
@@ -90,6 +90,7 @@ const LeadForm = () => {
               <Input
                 type="email"
                 {...register("email", {
+                  required: "Email obligatoire",
                   pattern: {
                     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                     message: "Email invalide",
