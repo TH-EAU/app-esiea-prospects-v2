@@ -1,5 +1,5 @@
-import { Button, Dialog, Highlight, Input, Portal } from "@chakra-ui/react"
-import { useState, type ChangeEvent } from "react"
+import { Button, Dialog, Input, Portal } from "@chakra-ui/react"
+import { type ChangeEvent,useState } from "react"
 import { IoMdTrash } from "react-icons/io"
 
 const DeleteDialog = ({ numItemsToDelete, callback }: { numItemsToDelete: number, callback: Function }) => {
@@ -19,14 +19,14 @@ const DeleteDialog = ({ numItemsToDelete, callback }: { numItemsToDelete: number
                             <Dialog.Title>Attention</Dialog.Title>
                         </Dialog.Header>
                         <Dialog.Body>
-                            Vous allez supprimer {numItemsToDelete} prospect(s). Écrire "SUPPRIMER" ci-dessous pour débloquer l'actionneur.
+                            Vous allez supprimer {numItemsToDelete} prospect(s). Écrire &quot;SUPPRIMER&quot; ci-dessous pour débloquer l&apos;actionneur.
                             <Input value={inputValue} onChange={handleChange}></Input>
                         </Dialog.Body>
                         <Dialog.Footer>
                             <Dialog.ActionTrigger asChild>
                                 <Button variant="outline">Annuler</Button>
                             </Dialog.ActionTrigger>
-                            <Dialog.ActionTrigger>
+                            <Dialog.ActionTrigger asChild>
                                 <Button color="red.400" variant="outline" size="sm" onClick={() => callback()} disabled={inputValue !== "SUPPRIMER"}>
                                     <IoMdTrash />
                                     Supprimer

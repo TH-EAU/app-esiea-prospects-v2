@@ -1,10 +1,10 @@
 import { Box, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { IoIosArrowForward } from "react-icons/io";
 import { Link } from "react-router";
 
 import { Gate } from "@/components/gate";
 import { useExhibitions } from "@/hooks/exhibition.queries";
 import type { Exhibition } from "@/models/Exhibition";
-import { IoIosArrowForward } from "react-icons/io";
 
 const ExhibitionsList = () => {
   const { data, isLoading, error } = useExhibitions();

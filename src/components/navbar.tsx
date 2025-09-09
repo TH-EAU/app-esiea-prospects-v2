@@ -1,7 +1,8 @@
 import { HStack, IconButton, Image } from "@chakra-ui/react"
-import { useColorMode } from "./ui/color-mode"
+import { IoIosMoon,IoMdSunny } from "react-icons/io";
 import { Link } from "react-router"
-import { IoMdSunny, IoIosMoon } from "react-icons/io";
+
+import { useColorMode } from "./ui/color-mode"
 
 const Navbar = () => {
     const { toggleColorMode, colorMode } = useColorMode()

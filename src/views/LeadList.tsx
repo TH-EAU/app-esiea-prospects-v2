@@ -1,25 +1,43 @@
 import { ActionBar, Box, Breadcrumb, Button, Checkbox, CheckboxCard, Dialog, Heading, HStack, IconButton, Portal, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { type Dispatch, type SetStateAction, useState } from "react";
+import { IoIosAdd, IoMdCloud, IoMdCloudOutline, IoMdCloudUpload, IoMdMore, IoMdTrash } from "react-icons/io";
 import { Link, useParams } from "react-router";
+
+import DeleteDialog from "@/components/deleteDialog";
 import { Gate } from "@/components/gate";
+import LeadDetails from "@/components/leadDetails";
+import { useToastContext } from "@/contexts/ToastContext";
+import { leadKeys } from "@/hooks/keyFactory";
+import { useDeleteLeads } from "@/hooks/lead.mutations";
 import { useLeadsByExhibition } from "@/hooks/lead.queries";
 import type { Lead } from "@/models/Lead";
-import { IoIosAdd, IoMdCloud, IoMdCloudUpload, IoMdMore, IoMdRocket, IoMdTrash } from "react-icons/io";
-import { useState } from "react";
 import { SyncStatus } from "@/models/SyncStatus";
-import DeleteDialog from "@/components/DeleteDialog";
-import { useDeleteLeads } from "@/hooks/lead.mutations";
-import { useToastContext } from "@/contexts/ToastContext";
-import { useQueryClient } from "@tanstack/react-query";
-import { leadKeys } from "@/hooks/keyFactory";
 
 const LeadList = () => {
     const { exhibitionId } = useParams()
     const { data, error, isLoading } = useLeadsByExhibition(exhibitionId!)
     const [checked, setChecked] = useState<string[]>([])
+    const [allChecked, setAllChecked] = useState<boolean>(false)
 
     const queryClient = useQueryClient()
     const { createToast } = useToastContext()
     const mutation = useDeleteLeads()
+
+
+    const onCheckAll = () => {
+        if (!data) return;
+
+        if (allChecked) {
+            setChecked([]);
+            setAllChecked(false)
+        } else {
+            const allIds = data.map((lead) => lead.id);
+            setChecked(allIds);
+            setAllChecked(true)
+        }
+    }
+
 
     const onDeleteLeads = () => {
         mutation.mutate(checked, {
@@ -78,27 +96,26 @@ const LeadList = () => {
                 </Portal>
             </ActionBar.Root >
 
-            <HStack justify="space-between" alignItems="center">
-                <Heading size="md" mb={4}>
-                    Prospects
-                </Heading>
+            <Heading size="md" mb={4}>
+                Prospects
+            </Heading>
 
-            </HStack>
-            <HStack>
-                <Checkbox.Root size="sm" >
+            <HStack alignItems="center" justify="space-between">
+
+                <Checkbox.Root size="sm" checked={allChecked} onCheckedChange={onCheckAll} >
                     <Checkbox.HiddenInput />
                     <Checkbox.Control />
-                    <Checkbox.Label>Tout sélectionner</Checkbox.Label>
+                    <Checkbox.Label >Tout sélectionner</Checkbox.Label>
                 </Checkbox.Root>
 
-                <HStack justify="right" w="full">
-                    <Link to={`/prospects/new/${exhibitionId}`} >
-                        <Button variant="ghost" >
-                            <IoIosAdd />
-                            Nouveau prospect
-                        </Button>
-                    </Link >
-                </HStack>
+
+                <Link to={`/prospects/new/${exhibitionId}`} >
+                    <Button variant="ghost" >
+                        <IoIosAdd />
+                        Nouveau prospect
+                    </Button>
+                </Link >
+
             </HStack>
 
             <Gate isLoading={isLoading} error={error} >
@@ -131,7 +148,7 @@ const LeadCard = ({
 }: {
     lead: Lead;
     checked: string[];
-    setChecked: React.Dispatch<React.SetStateAction<string[]>>;
+    setChecked: Dispatch<SetStateAction<string[]>>;
 }) => {
     const isChecked = checked.includes(lead.id);
 
@@ -149,7 +166,6 @@ const LeadCard = ({
             <CheckboxCard.Control>
                 <Stack w="full" direction="row" justify="space-between" align="center">
                     <HStack>
-
                         <CheckboxCard.Indicator />
                         <Box>
                             <Text fontWeight="semibold">
@@ -159,11 +175,16 @@ const LeadCard = ({
                     </HStack>
                     <HStack>
                         <Box as="span" color={lead.status === SyncStatus.SYNCED ? "orange.400" : "grey.500"}>
-                            <IoMdCloud />
+                            {lead.status === SyncStatus.SYNCED ? <IoMdCloud /> : <IoMdCloudOutline />}
                         </Box>
-                        <IconButton variant="ghost">
-                            <IoMdMore />
-                        </IconButton>
+                        <Dialog.Root>
+                            <Dialog.Trigger asChild>
+                                <IconButton variant="ghost" size="sm">
+                                    <IoMdMore />
+                                </IconButton>
+                            </Dialog.Trigger>
+                            <LeadDetails lead={lead} />
+                        </Dialog.Root>
                     </HStack>
                 </Stack>
             </CheckboxCard.Control>
