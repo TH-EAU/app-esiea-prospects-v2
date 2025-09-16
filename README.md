@@ -66,3 +66,8 @@ pnpm run build
 ```
 
 Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the version, set the Merge Request label to `release:major | release:minor | release:patch`. A fallback uses `#major/#minor/#patch` keywords in the last commit message. Higher release level win.
+
+
+### Production
+
+Docker deploy on vance accessible with url http://10.8.33.107:8083/
