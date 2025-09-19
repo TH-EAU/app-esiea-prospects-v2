@@ -7,7 +7,7 @@ type BDType = {
 export const ExhibitionBDType: BDType = { value: 'exhibition' };
 export const LeadBDType: BDType = { value: 'lead' };
 
-// Bd methods
+// DB methods
 export const read = async (
   type: BDType,
   filters?: { field: string; values: string[] }
@@ -28,7 +28,6 @@ export const read = async (
   return items;
 };
 
-
 export const readOne = async (type: BDType, id: string) => {
   const db = await getDBPromise();
   const tx = db.transaction(STORE_NAME, "readonly");
@@ -40,8 +39,6 @@ export const readOne = async (type: BDType, id: string) => {
   return items.find((item) => item.id === id);
 };
 
-
-
 export const create = async <T>(type: BDType, data: T) => {
   const db = await getDBPromise();
   const newItem = {
@@ -52,6 +49,25 @@ export const create = async <T>(type: BDType, data: T) => {
   await db.add(STORE_NAME, newItem);
   return newItem;
 };
+
+export const update = async <T extends { id: string }>(type: BDType, data: T) => {
+  const db = await getDBPromise();
+  const tx = db.transaction(STORE_NAME, "readwrite");
+
+  const store = tx.objectStore(STORE_NAME);
+  const index = store.index("type_idx");
+  const items = await index.getAll(type.value);
+
+  const existingItem = items.find((item) => item.id === data.id);
+  if (!existingItem) {
+    throw new Error(`Item with id ${data.id} not found`);
+  }
+
+  const updatedItem = { ...existingItem, ...data };
+  await store.put(updatedItem);
+  await tx.done;
+  return updatedItem;
+}
 
 export const deleteOne = async (id: string) => {
   const db = await getDBPromise();

@@ -10,7 +10,7 @@
 - **Build** : [![Build](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/commits/main)
 [![Latest Release](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/releases)
 
-This repository is a project for the ESIEA school, aimed at providing marketing team an simple PWA using ReactNative to collect prospects info during events (fairs, open days, etc.). The app communicates with HubSpot CRM via its API to store the collected data.
+This repository is a project for the ESIEA school, aimed at providing marketing team a simple PWA using ReactNative to collect prospects info during events (fairs, open days, etc.). The app communicates with HubSpot CRM via its API to store the collected data.
 
 ## Dev Requirement
 
@@ -66,7 +66,6 @@ pnpm run build
 ```
 
 Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the version, set the Merge Request label to `release:major | release:minor | release:patch`. A fallback uses `#major/#minor/#patch` keywords in the last commit message. Higher release level win.
-
 
 ### Production
 

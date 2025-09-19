@@ -13,8 +13,6 @@ import LeadForm from "./views/LeadForm.tsx";
 import LeadList from "./views/LeadList.tsx";
 import ThanksView from "./views/ThanksView.tsx";
 
-
-
 const queryClient = new QueryClient()
 
 registerSW() // auto-update & offline
