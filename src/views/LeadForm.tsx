@@ -4,14 +4,14 @@ import { useNavigate, useParams } from "react-router"
 
 import { useToastContext } from "@/contexts/ToastContext"
 import { useCreateLead } from "@/hooks/lead.mutations"
-import { ExpertTrack, type Lead, Program, ProgramCampusMap, ProgramYearMap, Specialties, StudyLevel, Year } from "@/models/Lead"
+import { ExpertTrack, type Lead, Program, ProgramCampusMap, ProgramYearMap, StudyLevel, Year } from "@/models/Lead"
 import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection"
 
 
 const LeadForm = () => {
   const { register, watch, handleSubmit, control, formState: { errors, isSubmitting }, reset } = useForm<Lead>({
     defaultValues: {
-      country: 'FR'
+      country: 'FRANCE'
     }
   })
 
@@ -20,13 +20,16 @@ const LeadForm = () => {
   const { exhibitionId } = useParams();
   let navigate = useNavigate();
 
+  /*
+  TODO : disabled 
   const studyLevel = watch("studyLevel")
   const isHighSchool = !!studyLevel && [
     StudyLevel.seconde,
     StudyLevel.premiere,
     StudyLevel.terminale,
   ].includes(studyLevel)
-
+  */
+  //FIXME : Business logic is scattered (3/3)
   const program = watch("program")
   const campusOptions = arrayToCollection(ProgramCampusMap[program as Program] || [])
   const yearOptions = arrayToCollection(ProgramYearMap[program as Program] || [])
@@ -202,7 +205,8 @@ const LeadForm = () => {
               )}
             />
 
-
+{/* 
+//TODO : muted but used in futur evolutions
             {(isHighSchool) && (
               <Controller
                 name="specialties"
@@ -258,7 +262,8 @@ const LeadForm = () => {
                 <Input {...register("diplomaName", { required: "Dilplôme obligatoire" })} />
                 <Field.ErrorText>{errors.diplomaName?.message}</Field.ErrorText>
               </Field.Root>
-            )}
+            )} 
+*/}
           </Group>
 
           {/* Section et année souhaitée */}
@@ -489,4 +494,4 @@ export default LeadForm
 const programOptions = enumToCollection(Program);
 const studyLevelOptions = enumToCollection(StudyLevel);
 const expertTrackOptions = enumToCollection(ExpertTrack);
-const specialtiesOptions = enumToCollection(Specialties);
+//const specialtiesOptions = enumToCollection(Specialties);

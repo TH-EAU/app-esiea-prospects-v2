@@ -50,18 +50,18 @@ const LeadDetails = ({ lead }: { lead: Lead }) => {
                                     <DataList.ItemLabel>Niveau d&lsquo;étude</DataList.ItemLabel>
                                     <DataList.ItemValue>{lead.studyLevel}</DataList.ItemValue>
                                 </DataList.Item>
-                                <DataList.Item >
+                                {/* <DataList.Item >
                                     <DataList.ItemLabel>Diplôme obtenu</DataList.ItemLabel>
                                     <DataList.ItemValue>{lead.diplomaName}</DataList.ItemValue>
-                                </DataList.Item>
+                                </DataList.Item> */}
                                 <DataList.Item >
                                     <DataList.ItemLabel>Programme visé</DataList.ItemLabel>
                                     <DataList.ItemValue>{lead.program}</DataList.ItemValue>
                                 </DataList.Item>
-                                <DataList.Item >
+                                {/* <DataList.Item >
                                     <DataList.ItemLabel>Spécialité</DataList.ItemLabel>
                                     <DataList.ItemValue>{lead.specialties}</DataList.ItemValue>
-                                </DataList.Item>
+                                </DataList.Item> */}
                                 <DataList.Item >
                                     <DataList.ItemLabel>Campus Souhaité</DataList.ItemLabel>
                                     <DataList.ItemValue>{lead.campus}</DataList.ItemValue>

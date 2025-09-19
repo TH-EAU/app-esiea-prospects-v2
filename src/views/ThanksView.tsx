@@ -9,10 +9,10 @@ const ThanksView = () => {
             <Center>
                 <Stack alignItems="center" >
                     <Heading>
-                        Merci!
+                        Merci&nbsp;! 😊
                     </Heading>
                     <Link to={`/prospects/new/${exhibitionId}`}>
-                        <Button>S&apos;inscrire en tant que prospect</Button>
+                        <Button>Inscrire une autre personne</Button>
                     </Link>
                 </Stack>
             </Center>

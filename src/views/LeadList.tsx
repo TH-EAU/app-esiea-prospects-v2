@@ -1,7 +1,29 @@
-import { ActionBar, Box, Breadcrumb, Button, Checkbox, CheckboxCard, Dialog, Heading, HStack, IconButton, Portal, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import {
+    ActionBar,
+    Box,
+    Breadcrumb,
+    Button,
+    Checkbox,
+    CheckboxCard,
+    Dialog,
+    Heading,
+    HStack,
+    IconButton,
+    Portal,
+    SimpleGrid,
+    Stack,
+    Text,
+} from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type Dispatch, type SetStateAction, useState } from "react";
-import { IoIosAdd, IoMdCloud, IoMdCloudOutline, IoMdCloudUpload, IoMdMore, IoMdTrash } from "react-icons/io";
+import {
+    IoIosAdd,
+    IoMdCloudDone, 
+    IoMdCloudOutline,
+    IoMdCloudUpload,
+    IoMdMore,
+    IoMdTrash,
+} from "react-icons/io";
 import { Link, useParams } from "react-router";
 
 import DeleteDialog from "@/components/deleteDialog";
@@ -9,67 +31,89 @@ import { Gate } from "@/components/gate";
 import LeadDetails from "@/components/leadDetails";
 import { useToastContext } from "@/contexts/ToastContext";
 import { leadKeys } from "@/hooks/keyFactory";
-import { useDeleteLeads } from "@/hooks/lead.mutations";
+import { useDeleteLeads, useSyncLeads } from "@/hooks/lead.mutations";
 import { useLeadsByExhibition } from "@/hooks/lead.queries";
 import type { Lead } from "@/models/Lead";
 import { SyncStatus } from "@/models/SyncStatus";
 
 const LeadList = () => {
-    const { exhibitionId } = useParams()
-    const { data, error, isLoading } = useLeadsByExhibition(exhibitionId!)
-    const [checked, setChecked] = useState<string[]>([])
-    const [allChecked, setAllChecked] = useState<boolean>(false)
+    const { exhibitionId } = useParams();
+    const { data, error, isLoading } = useLeadsByExhibition(exhibitionId!);
+    const [checked, setChecked] = useState<string[]>([]);
+    const [allChecked, setAllChecked] = useState<boolean>(false);
 
-    const queryClient = useQueryClient()
-    const { createToast } = useToastContext()
-    const mutation = useDeleteLeads()
-
+    const queryClient = useQueryClient();
+    const { createToast } = useToastContext();
+    const mutationDelete = useDeleteLeads();
+    const mutationSync = useSyncLeads();
 
     const onCheckAll = () => {
         if (!data) return;
 
         if (allChecked) {
             setChecked([]);
-            setAllChecked(false)
+            setAllChecked(false);
         } else {
             const allIds = data.map((lead) => lead.id);
             setChecked(allIds);
-            setAllChecked(true)
+            setAllChecked(true);
         }
-    }
-
+    };
 
     const onDeleteLeads = () => {
-        mutation.mutate(checked, {
+        mutationDelete.mutate(checked, {
             onSuccess: () => {
-                createToast("success", "Suppresion réussie !", "Succès")
-                exhibitionId && queryClient.invalidateQueries({ queryKey: leadKeys.byExhibition(exhibitionId) })
-                setChecked([])
+                createToast("success", "Suppresion réussie !", "Succès");
+                exhibitionId &&
+                    queryClient.invalidateQueries({
+                        queryKey: leadKeys.byExhibition(exhibitionId),
+                    });
+                setChecked([]);
             },
             onError: () => {
-                createToast("error", "Impossible de supprimer les prospects, contatez votre administrateur", "Erreur")
-            }
-        })
-    }
+                createToast(
+                    "error",
+                    "Impossible de supprimer les prospects, contactez votre administrateur",
+                    "Erreur",
+                );
+            },
+        });
+    };
+
+    const onSynchLeads = async () => {
+        if (!data || !exhibitionId) return;
+        mutationSync.mutate(
+            { leadsIds: checked, exhibitionId },
+            {
+                onSuccess: () => {
+                    createToast("success", "Synchronisation réussie !", "Succès");
+                    setChecked([]);
+                },
+                onError: () => {
+                    createToast(
+                        "error",
+                        "Impossible de supprimer les prospects, contactez votre administrateur",
+                        "Erreur",
+                    );
+                },
+            },
+        );
+    };
 
     return (
         <>
             <Breadcrumb.Root>
                 <Breadcrumb.List>
                     <Breadcrumb.Item>
-                        <Link to="/">
-                            Salons
-                        </Link>
+                        <Link to="/">Salons</Link>
                     </Breadcrumb.Item>
                     <Breadcrumb.Separator />
                     <Breadcrumb.Item>
-                        <Link to="/">
-                            {exhibitionId}
-                        </Link>
+                        <Link to="/">{exhibitionId}</Link>
                     </Breadcrumb.Item>
                 </Breadcrumb.List>
-            </Breadcrumb.Root >
-            <ActionBar.Root open={checked.length > 0} >
+            </Breadcrumb.Root>
+            <ActionBar.Root open={checked.length > 0}>
                 <Portal>
                     <ActionBar.Positioner>
                         <ActionBar.Content>
@@ -80,47 +124,46 @@ const LeadList = () => {
                                         Supprimer
                                     </Button>
                                 </Dialog.Trigger>
-                                <DeleteDialog numItemsToDelete={checked.length} callback={onDeleteLeads} />
+                                <DeleteDialog
+                                    numItemsToDelete={checked.length}
+                                    callback={onDeleteLeads}
+                                />
                             </Dialog.Root>
                             <ActionBar.Separator />
                             <ActionBar.SelectionTrigger>
                                 {checked.length} Sélectionné(s)
                             </ActionBar.SelectionTrigger>
                             <ActionBar.Separator />
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm" onClick={onSynchLeads}>
                                 <IoMdCloudUpload />
                                 Synchroniser
                             </Button>
                         </ActionBar.Content>
                     </ActionBar.Positioner>
                 </Portal>
-            </ActionBar.Root >
+            </ActionBar.Root>
 
             <Heading size="md" mb={4}>
                 Prospects
             </Heading>
 
             <HStack alignItems="center" justify="space-between">
-
-                <Checkbox.Root size="sm" checked={allChecked} onCheckedChange={onCheckAll} >
+                <Checkbox.Root size="sm" checked={allChecked} onCheckedChange={onCheckAll}>
                     <Checkbox.HiddenInput />
                     <Checkbox.Control />
-                    <Checkbox.Label >Tout sélectionner</Checkbox.Label>
+                    <Checkbox.Label>Tout sélectionner</Checkbox.Label>
                 </Checkbox.Root>
 
-
-                <Link to={`/prospects/new/${exhibitionId}`} >
-                    <Button variant="ghost" >
+                <Link to={`/prospects/new/${exhibitionId}`}>
+                    <Button variant="ghost">
                         <IoIosAdd />
                         Nouveau prospect
                     </Button>
-                </Link >
-
+                </Link>
             </HStack>
 
-            <Gate isLoading={isLoading} error={error} >
+            <Gate isLoading={isLoading} error={error}>
                 <Box>
-
                     <SimpleGrid gap={2}>
                         {data?.map((lead: Lead) => (
                             <LeadCard
@@ -131,15 +174,13 @@ const LeadList = () => {
                             />
                         ))}
                     </SimpleGrid>
-
                 </Box>
             </Gate>
         </>
     );
-}
+};
 
-export default LeadList
-
+export default LeadList;
 
 const LeadCard = ({
     lead,
@@ -161,7 +202,14 @@ const LeadCard = ({
     };
 
     return (
-        <CheckboxCard.Root checked={isChecked} onCheckedChange={handleCheckChange} variant="subtle" background="transparent" border="1px solid #ddd" colorPalette="blue" >
+        <CheckboxCard.Root
+            checked={isChecked}
+            onCheckedChange={handleCheckChange}
+            variant="subtle"
+            background="transparent"
+            border="1px solid #ddd"
+            colorPalette="blue"
+        >
             <CheckboxCard.HiddenInput />
             <CheckboxCard.Control>
                 <Stack w="full" direction="row" justify="space-between" align="center">
@@ -174,8 +222,15 @@ const LeadCard = ({
                         </Box>
                     </HStack>
                     <HStack>
-                        <Box as="span" color={lead.status === SyncStatus.SYNCED ? "orange.400" : "grey.500"}>
-                            {lead.status === SyncStatus.SYNCED ? <IoMdCloud /> : <IoMdCloudOutline />}
+                        <Box
+                            as="span"
+                            color={lead.status === SyncStatus.SYNCED ? "orange.400" : "grey.500"}
+                        >
+                            {lead.status === SyncStatus.SYNCED ? (
+                                <IoMdCloudDone />
+                            ) : (
+                                <IoMdCloudOutline />
+                            )}
                         </Box>
                         <Dialog.Root>
                             <Dialog.Trigger asChild>

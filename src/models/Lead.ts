@@ -10,24 +10,24 @@ export type Lead = {
   // Coordonnées
   firstName: string;
   lastName: string;
-  email?: string;
-  phone?: string;
+  email: string;
+  phone: string;
 
   // Adresse (offline-friendly)
-  postalCode?: string; // ex: "75014"
-  city?: string; // saisi manuel
-  department?: string; // auto depuis CP (ex: "75", "2A")
+  postalCode: string; // ex: "75014"
+  city: string; // saisi manuel
+  department: string; // auto depuis CP (ex: "75", "2A")
   country: string; // 'FR' par défaut côté useForm
 
   // Études antérieures
-  studyLevel?: StudyLevel;
-  specialties?: string[]; // si lycée
-  diplomaName?: string; // si BUT/Licence/Autre
+  studyLevel: StudyLevel;
+  //specialties?: string[]; // si lycée
+  //diplomaName?: string; // si BUT/Licence/Autre
 
   // Candidature ESIEA
-  program?: Program;
+  program: Program;
   campus?: Campus; // filtré par program
-  year?: Year; // filtré par program
+  year: Year; // filtré par program
 
   //Options Expert
   expertTrack?: ExpertTrack; // pour Expert à partir de 2A
@@ -51,8 +51,10 @@ export enum StudyLevel {
   seconde = "seconde",
   premiere = "premiere",
   terminale = "terminale",
-  but = "but",
-  licence = "licence",
+  bac1 = "bac+1",
+  bac2 = "bac+2",
+  bac3 = "bac+3",
+  bac4 = "bac+4 et plus",
   autre = "autre",
 }
 
@@ -93,6 +95,7 @@ export enum Specialties {
   SES = "Sciences économiques et sociales",
 }
 
+//FIXME : Business logic is scattered (2/3)
 export const ProgramCampusMap: Record<Program, Campus[]> = {
   [Program.ingenieur]: [Campus.paris, Campus.laval],
   [Program.bachelor]: [Campus.paris],
