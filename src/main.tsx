@@ -17,7 +17,6 @@ const queryClient = new QueryClient()
 
 registerSW() // auto-update & offline
 
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

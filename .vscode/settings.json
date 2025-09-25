@@ -1,3 +1,5 @@
 {
-    "liveServer.settings.root": "/dist"
+    "liveServer.settings.mount": [
+        ["/", "/dist"]
+    ]
 }

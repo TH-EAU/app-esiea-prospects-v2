@@ -1,0 +1,24 @@
+# Dockerfile pour l'application Node.js (build + run)
+FROM node:22-alpine AS build
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@latest-8 --activate
+COPY ./package.json ./pnpm-lock.yaml ./
+RUN pnpm install --verbose
+COPY . .
+RUN apk add git openssh
+RUN pnpm build
+
+FROM node:22-alpine AS run
+WORKDIR /server
+COPY --from=build /app/dist ./public
+
+# Move index.html in app/ to allow lock feature and fallback trougth nginx
+RUN mkdir -p ./dist && mv ./public/index.html ./dist/index.html
+COPY server/ ./
+# RUN rm -f ./public/index.html
+
+RUN corepack enable && corepack prepare pnpm@latest-8 --activate
+RUN pnpm install --verbose --prod
+USER node
+EXPOSE 3000
+CMD ["node", "./bin/www"]

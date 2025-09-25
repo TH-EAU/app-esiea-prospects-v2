@@ -37,7 +37,7 @@ describe("mapLeadToHubspotContact", () => {
         expect(props.email).toBe("john@doe.com");
         expect(props.mobilephone).toBe("+33123456789");
         expect(props.zip).toBe(75001);
-        expect(props.pays).toBe("France");
+        expect(props.pays).toBe("france");
         expect(props.campus).toBe("paris");
         expect(props.formation_souhaitee).toBe("ingenieur");
         expect(props.niveau_formation_souhaitee).toBe("1e");

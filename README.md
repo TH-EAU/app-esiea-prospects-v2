@@ -61,6 +61,8 @@ pnpm test
 
 The output will be on `dist/`. Releases artifacts are available [here](https://gitlab.esiea.fr/quentin.vanbutsele/app-esiea-prospects-v2/-/releases)
 
+docker build -t quentinvb/app-prospect-v2 .
+
 ```bash
 pnpm run build
 ```
@@ -69,4 +71,10 @@ Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the ver
 
 ### Production
 
+``` bash
+docker-compose up --build
+docker-compose down -v   
+```
+
 Docker deploy on vance accessible with url http://10.8.33.107:8083/
+

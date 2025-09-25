@@ -1,0 +1,11 @@
+.git
+.gitlab
+node_modules
+coverage
+playwright-report
+.vite
+dist
+.DS_Store
+*.log
+#.env*
+*.md

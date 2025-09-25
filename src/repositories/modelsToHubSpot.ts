@@ -27,7 +27,7 @@ export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties {
         email: lead.email,
         mobilephone: lead.phone, //should have country prefix
         zip: lead.postalCode ? parseInt(lead.postalCode) : 0,
-        pays: lead.country,
+        pays: lead.country.toLowerCase(),
 
         //formation infos
         niveau_etude: studyLevelToniveau_etude[lead.studyLevel],
