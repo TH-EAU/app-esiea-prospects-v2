@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Déverrouillage de l'accès</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 2em auto;
+      max-width: 400px;
+      text-align: center;
+    }
+    input[type="password"], button {
+      padding: 0.5em;
+      margin: 1em 0;
+      width: 100%;
+      font-size: 1em;
+    }
+  </style>
+</head>
+<body>
+  <h1>Déverrouiller l'accès</h1>
+
+  {% if error %}
+    <p style="color:red;">{{ error }}</p>
+  {% endif %}
+  {% if success %}
+    <p style="color:green;">Déverrouillage</p>
+    <script>
+      window.location.href = window.location.href;
+    </script>
+  {% endif %}
+
+  <form method="POST" action="/unlock">
+    <input type="password" name="password" placeholder="Mot de passe" required />
+    <button type="submit">Déverrouiller</button>
+  </form>
+</body>
+</html>

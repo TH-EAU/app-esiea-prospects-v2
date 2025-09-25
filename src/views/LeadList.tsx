@@ -92,7 +92,7 @@ const LeadList = () => {
                 onError: () => {
                     createToast(
                         "error",
-                        "Impossible de supprimer les prospects, contactez votre administrateur",
+                        "Impossible de synchroniser les prospects, contactez votre administrateur",
                         "Erreur",
                     );
                 },

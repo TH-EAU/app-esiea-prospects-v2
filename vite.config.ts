@@ -41,14 +41,7 @@ export default defineConfig(() => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        navigateFallback: 'index.html',
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/api\.example\.com\//,
-            handler: 'NetworkFirst',
-            options: { cacheName: 'api-cache', networkTimeoutSeconds: 3 }
-          }
-        ]
+        navigateFallbackDenylist: [/^\/index\.html/],
       }
     }),
     forbidTestImports(),

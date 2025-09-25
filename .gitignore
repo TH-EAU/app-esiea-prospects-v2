@@ -33,5 +33,6 @@ reports/*
 
 
 #env
+.env
 .env.*
 !.env.example

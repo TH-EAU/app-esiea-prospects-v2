@@ -1,11 +1,11 @@
 import type { Lead } from "@/models/Lead";
 import type { SyncStatus } from "@/models/SyncStatus";
+import { create, deleteOne, LeadBDType, read, update } from "@/repositories/indexDb";
+import { mapLeadToHubspotContact } from "@/repositories/modelsToHubSpot";
 import {
     associateProspectsWithExhibition,
     upsertProspectsOnHubspot,
-} from "@/repositories/hubSpotApi";
-import { create, deleteOne, LeadBDType, read, update } from "@/repositories/indexDb";
-import { mapLeadToHubspotContact } from "@/repositories/modelsToHubSpot";
+} from "@/repositories/proxyApi";
 import type {
     AttendanceInput,
     UpsertProspectInput,
@@ -56,7 +56,7 @@ export const SyncLeadsWithHubspot = async (leads: Lead[], exhibitionRemoteId: st
         interactionDateTime: Date.now(),
     }));
 
-    await associateProspectsWithExhibition(exhibitionRemoteId, "ATTENDED", attendanceInputs);
+    await associateProspectsWithExhibition(exhibitionRemoteId, "attend", attendanceInputs);
 };
 
 export const DeleteLeads = (leadsIds: string[]) => {

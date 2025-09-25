@@ -5,8 +5,8 @@
   "type": "module",
   "packageManager": "pnpm@10.15.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vite --mode dev",
+    "build": "tsc -b && vite build --mode dev",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "lint:json": "eslint . --ext .ts,.tsx -f json -o ./artifacts/eslint-report.json || node -e \"process.exit(0)\"",
     "lint:codequality": "eslint . --no-color --format=@gitlab-formatters/gitlab --output-file=./artifacts/gl-code-quality-report.json",
@@ -28,7 +28,8 @@
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.62.0",
     "react-icons": "^5.5.0",
-    "react-router": "^7.8.2"
+    "react-router": "^7.8.2",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
