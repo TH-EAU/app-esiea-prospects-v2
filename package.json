@@ -6,7 +6,7 @@
   "packageManager": "pnpm@10.15.0",
   "scripts": {
     "dev": "vite --mode dev",
-    "build": "tsc -b && vite build --mode dev",
+    "build": "tsc -b && vite build --mode prod",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "lint:json": "eslint . --ext .ts,.tsx -f json -o ./artifacts/eslint-report.json || node -e \"process.exit(0)\"",
     "lint:codequality": "eslint . --no-color --format=@gitlab-formatters/gitlab --output-file=./artifacts/gl-code-quality-report.json",

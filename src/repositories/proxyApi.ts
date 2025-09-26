@@ -9,7 +9,7 @@ import type {
 
 //HACK : uses vite env variables feature, from a .env file (and should set a .env file during CI/CD)
 //https://vite.dev/guide/env-and-mode.html#env-variables
-const hubspotProyBaseUrl = import.meta.env.VITE_HUBSPOT_PROXY_BASE_URL || window.location.origin;
+const hubspotProyBaseUrl = import.meta.env.VITE_HUBSPOT_PROXY_BASE_URL;
 const UUID_NAMESPACE = import.meta.env.VITE_UUID_NAMESPACE ;
 
 function hash (value:string):string
