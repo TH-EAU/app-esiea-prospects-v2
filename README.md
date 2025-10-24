@@ -38,11 +38,24 @@ pnpm install
 
 ## Admin project
 
-### Run in dev
+### Run in Dev
+
+3 app are required : 
+
+The main WebApp trough Vite
 
 ```bash
-pnpm run dev
+pnpm dev
 ```
+
+The proxy API
+
+```bash
+cd ./server
+pnpm dev
+```
+
+And the mock server should be run too (unless you run using the production tokens).
 
 ### Quality
 

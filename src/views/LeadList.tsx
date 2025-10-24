@@ -94,6 +94,7 @@ const LeadList = () => {
                         "error",
                         "Impossible de synchroniser les prospects, contactez votre administrateur",
                         "Erreur",
+                        //TODO : add error log or error data to ease debugging (app journal ?)
                     );
                 },
             },
