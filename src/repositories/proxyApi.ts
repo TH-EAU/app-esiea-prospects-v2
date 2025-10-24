@@ -43,7 +43,7 @@ export const getAllExhibitionsFromHubspot = async (): Promise<HubspotMarketingEv
   }
   await fetchEvents();
 
-  return allEvents.reverse();//FIXME : maybe handle in front instead of service ?
+  return allEvents;
 };
 
 // 2. POST create one prospect

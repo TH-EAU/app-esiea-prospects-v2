@@ -16,7 +16,9 @@ const ExhibitionsList = () => {
           Salons
         </Heading>
         <SimpleGrid gap={2}>
-          {data?.map((ex: Exhibition) => (
+          {data?.sort((a,b)=>{
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()                        
+          }).map((ex: Exhibition) => (
             <ExhibitionCard exhibition={ex} key={ex.id} />
           ))}
         </SimpleGrid>
@@ -26,7 +28,6 @@ const ExhibitionsList = () => {
 }
 
 export default ExhibitionsList
-
 
 const ExhibitionCard = ({ exhibition }: { exhibition: Exhibition }) => {
   return (
