@@ -534,8 +534,10 @@ deploy:prod:
 
     # Rafraîchir les assets statiques montés sur un volume
     - echo "Refreshing static assets volume..."
+
     - docker compose ls
     - docker compose stop app || true
+    - docker compose stop nginx || true
     - docker compose rm -f app || true
     - docker volume rm app-esiea-prospects-v2_front-dist || true
 
