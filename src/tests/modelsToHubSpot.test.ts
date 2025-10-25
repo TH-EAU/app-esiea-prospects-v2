@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { Campus, ExpertTrack, type Lead, Program, StudyLevel, Year } from "@/models/Lead";
 import { SyncStatus } from "@/models/SyncStatus";
-import { mapLeadToHubspotContact } from "@/repositories/modelsToHubSpot";
+import { computeFiliere, mapLeadToHubspotContact } from "@/repositories/modelsToHubSpot";
 
 describe("mapLeadToHubspotContact", () => {
     it("should map basic personal and formation info", () => {
@@ -175,7 +175,7 @@ describe("mapLeadToHubspotContact", () => {
             exhibitionId: "expo-1",
         };
         //ACT
-        const result = mapLeadToHubspotContact(leadMsSis)
+        const result = mapLeadToHubspotContact(leadMsSis);
         //ASSERT
         expect(result.filiere_souhaitee).toBe("securite_information");
     });
@@ -236,5 +236,117 @@ describe("mapLeadToHubspotContact", () => {
         };
         //ACT & ASSERT
         expect(() => mapLeadToHubspotContact(lead)).toThrow();
+    });
+});
+
+describe("computeFiliere", () => {
+    // --- PROGRAMMES DIRECTS ---
+    it("should return 'ingenieur' for Program.ingenieur", () => {
+        expect(computeFiliere(Program.ingenieur, Year["1A"], undefined)).toBe("ingenieur");
+    });
+
+    it("should return 'cybersecurite' for Program.bachelor", () => {
+        expect(computeFiliere(Program.bachelor, Year["1A"], undefined)).toBe("cybersecurite");
+    });
+
+    it("should return 'securite_information' for Program.ms-sis", () => {
+        expect(computeFiliere(Program["ms-sis"], Year["1A"], undefined)).toBe(
+            "securite_information",
+        );
+    });
+
+    it("should return 'securite_offensive' for Program.badge", () => {
+        expect(computeFiliere(Program.badge, Year["1A"], undefined)).toBe("securite_offensive");
+    });
+
+    // --- EXPERT - LIA ---
+    describe("ExpertTrack.LIA", () => {
+        it("should return 'developpeur_web' for 1A without track", () => {
+            expect(computeFiliere(Program.expert, Year["1A"], undefined)).toBe("developpeur_web");
+        });
+        it("should return 'developpeur_web' for 1A", () => {
+            expect(computeFiliere(Program.expert, Year["1A"], ExpertTrack.LIA)).toBe(
+                "developpeur_web",
+            );
+        });
+
+        it("should return 'developpeur_web' for 2A", () => {
+            expect(computeFiliere(Program.expert, Year["2A"], ExpertTrack.LIA)).toBe(
+                "developpeur_web",
+            );
+        });
+
+        it("should return 'concepteur' for 3A", () => {
+            expect(computeFiliere(Program.expert, Year["3A"], ExpertTrack.LIA)).toBe("concepteur");
+        });
+
+        it("should return 'ingenierie' for 4A", () => {
+            expect(computeFiliere(Program.expert, Year["4A"], ExpertTrack.LIA)).toBe("ingenierie");
+        });
+
+        it("should throw for LIA with invalid year", () => {
+            expect(() => computeFiliere(Program.expert, Year["5A"], ExpertTrack.LIA)).toThrow(
+                "Invalid filiere parameters",
+            );
+        });
+    });
+
+    // --- EXPERT - CSI ---
+    describe("ExpertTrack.CSI", () => {
+        it("should return 'administrateur_systemes' for 1A", () => {
+            expect(computeFiliere(Program.expert, Year["1A"], ExpertTrack.CSI)).toBe(
+                "administrateur_systemes",
+            );
+        });
+
+        it("should return 'administrateur_systemes' for 2A", () => {
+            expect(computeFiliere(Program.expert, Year["2A"], ExpertTrack.CSI)).toBe(
+                "administrateur_systemes",
+            );
+        });
+
+        it("should return 'responsable_cybersecurite' for 3A", () => {
+            expect(computeFiliere(Program.expert, Year["3A"], ExpertTrack.CSI)).toBe(
+                "responsable_cybersecurite",
+            );
+        });
+
+        it("should return 'infrastructures' for 4A", () => {
+            expect(computeFiliere(Program.expert, Year["4A"], ExpertTrack.CSI)).toBe(
+                "infrastructures",
+            );
+        });
+
+        it("should throw for CSI with invalid year", () => {
+            expect(() => computeFiliere(Program.expert, Year["5A"], ExpertTrack.CSI)).toThrow(
+                "Invalid filiere parameters",
+            );
+        });
+    });
+
+    // --- EXPERT sans expertTrack ---
+    it("should throw if Program.expert is provided without expertTrack", () => {
+        expect(() => computeFiliere(Program.expert, Year["1A"], undefined)).not.Throw(
+            "Invalid filiere parameters",
+        );
+    });
+
+    // --- PARAMÈTRES INVALIDES ---
+    it("should throw for completely invalid combination", () => {
+        expect(() => computeFiliere("autre" as any, Year["1A"], undefined)).toThrow(
+            "Invalid filiere parameters",
+        );
+    });
+
+    it("should throw if year is undefined", () => {
+        expect(() => computeFiliere(Program.expert, undefined as any, ExpertTrack.CSI)).toThrow(
+            "Invalid filiere parameters",
+        );
+    });
+
+    it("should throw if expertTrack is invalid", () => {
+        expect(() => computeFiliere(Program.expert, Year["3A"], "unknown" as any)).toThrow(
+            "Invalid filiere parameters",
+        );
     });
 });
