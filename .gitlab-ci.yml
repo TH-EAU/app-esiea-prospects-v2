@@ -58,7 +58,7 @@ app-build:
 
 # region Test
 
-.test-node-base:
+.node-base:
   image: node:22-alpine
     #TODO : add pull policy when available
     # pull_policy: if-not-present
@@ -76,10 +76,10 @@ test:
   needs: [] # first jobs
   rules:
     - when: always
-  extends: .test-node-base
+  extends: .node-base
   script:
     - test -d artifacts/coverage || (mkdir -p artifacts/coverage && echo "no coverage" > artifacts/coverage/README.txt)
-    - pnpm vitest run --coverage --no-color #yup  gitlab regex parser doesent like the ANSI shell color chars
+    - NODE_ENV=test pnpm vitest run --coverage --no-color #yup  gitlab regex parser doesent like the ANSI shell color chars
   coverage: '/^All files[^\n]*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*%?\s*\|/'
   artifacts:
     paths:
@@ -148,7 +148,7 @@ typecheck:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
     - when: never
-  extends: .test-node-base
+  extends: .node-base
   script:
     - set +e
     - pnpm tsc -p tsconfig.json --noEmit
@@ -169,7 +169,7 @@ lint:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
     - when: never
-  extends: .test-node-base
+  extends: .node-base
   script:
     # 1) JSON pour compter, même si ESLint échoue → on produit un fichier vide
     - pnpm eslint . -f json -o artifacts/eslint-report.json || echo "[]" > artifacts/eslint-report.json
@@ -191,7 +191,7 @@ bundles:
   needs:
     - job: app-build
       artifacts: true
-  extends: .test-node-base
+  extends: .node-base
   script:
     - node scripts/bundle-score.mjs # écrit artifacts/bundle.txt (js+css en kB)
     - test $(cat artifacts/bundle.txt) -le 2000 # FIXME magic number
@@ -568,6 +568,7 @@ badges:
     - { job: osv, artifacts: true, optional: true }
     - { job: secrets, artifacts: true, optional: true }
   when: always
+  extends: .node-base
   script:
     - mkdir -p artifacts/badges
     # 1) Lint
@@ -598,6 +599,7 @@ report:
     - when: never
   needs:
     - { job: badges, artifacts: true }
+  extends: .node-base
   script:
     - node scripts/aggregate-report.mjs
   artifacts:
