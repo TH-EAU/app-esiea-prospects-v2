@@ -1,13 +1,31 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr-FR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <title>ESIEA Prospects App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="/styles/main.css" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <title>ESIEA Prospects App</title>
+    </head>
+    <body>
+        <div id="root"></div>
+        <div id="loader">
+            <div class="content">
+                <figure>
+                    <img src="/images/esiea.png" alt="Logo de l'ESIEA" />
+                </figure>
+                <figure>
+                    <img src="/images/android-launchericon-512-512.png" alt="app logo" />
+                </figure>
+                <figure class="spinner">
+                    <img
+                        src="/images/loader7.svg"
+                        alt="Des cercles concentriques qui indiquent un chargement"
+                    />
+                </figure>
+            </div>
+        </div>
+        <footer>v%VITE_APP_VERSION%</footer>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
 </html>

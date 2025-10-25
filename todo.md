@@ -69,3 +69,6 @@
 ## 5. Intégration Hubspot
 
 - [ ] Définir le sous-statut « Contact entrant » (CEn-non phoné) lors de l’insertion dans Hubspot => non, géré par les scripts internes
+
+
+https://magecdn.com/tools/svg-loaders/pacman/
