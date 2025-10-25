@@ -32,7 +32,7 @@ export default defineConfig(() => ({
         short_name: 'esiea-prospects',
         start_url: '/',
         display: 'standalone',
-        background_color: '#ffffff',
+        background_color: '#000000',
         theme_color: '#0ea5e9',
         icons: [
           { src: 'images/android-launchericon-192-192.png', sizes: '192x192', type: 'image/png' },

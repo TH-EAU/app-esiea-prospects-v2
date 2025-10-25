@@ -12,6 +12,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
+    
     /* bundle mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
