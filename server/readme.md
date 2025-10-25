@@ -32,7 +32,6 @@ Ensuite, l’accès se referme automatiquement.
 
 ``` mermaid
 graph TD
-
     subgraph CONTENEUR ["Conteneur de production"]
         NGINX[Nginx]
         PWA[["Dossier <code>/dist</code> (PWA)"]]
@@ -47,18 +46,17 @@ graph TD
     TABLETTE[📱 Appareil utilisateur] -->|Accès PWA <br> sur URL interne| NGINX
     TABLETTE -->|Appels API <br> sur URL externe| PROXY
     PROXY -->|Redirection| HUBSPOT((HubSpot API))
-
 ```
 
 ## To-Do List
 
-- [ ] Compléter la CI pour générer l’image Docker et la publier dans le **GitLab registry**.
-- [ ] Mettre en place la **page de formulaire** avec mot de passe.
-- [ ] Configurer **Nginx** et le conteneur **Node** pour qu’ils se parlent :
+- [x] Compléter la CI pour générer l’image Docker et la publier dans le **GitLab registry**.
+- [X] Mettre en place la **page de formulaire** avec mot de passe.
+- [X] Configurer **Nginx** et le conteneur **Node** pour qu’ils se parlent :
   - Le Node gère l’authentification.
   - Nginx ouvre/ferme l’accès au dossier selon l’état.
-- [ ] Générer et utiliser des **endpoints hashés** pour l’API proxy.
-- [ ] Adapter la PWA pour consommer ces endpoints.
+- [X] Générer et utiliser des **endpoints hashés** pour l’API proxy.
+- [X] Adapter la PWA pour consommer ces endpoints.
 
 ## Résumé
 
