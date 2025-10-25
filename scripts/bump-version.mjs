@@ -20,7 +20,7 @@ else if (/#[m]inor/.test(msg)) bump = 'minor';
 else if (/#[p]atch|#[h]otfix/.test(msg)) bump = 'patch';
 
 const last = (lastArgv || process.env.last || 'v0.0.0').replace(/^v/, '');
-const manual = manualArgv?"-manual":"";
+const manual = manualArgv=="true"?"-manual":"";
 
 let [M, m, p] = last.split('.').map((n) => parseInt(n || '0', 10));
 if (bump === 'major') {

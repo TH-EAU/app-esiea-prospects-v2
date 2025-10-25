@@ -89,7 +89,8 @@ const LeadList = () => {
                     createToast("success", "Synchronisation réussie !", "Succès");
                     setChecked([]);
                 },
-                onError: () => {
+                onError: (e) => {
+                    console.error(e); //FIXME : should log to a file or remote logging service
                     createToast(
                         "error",
                         "Impossible de synchroniser les prospects, contactez votre administrateur",

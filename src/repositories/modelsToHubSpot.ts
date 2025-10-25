@@ -62,7 +62,7 @@ const studyLevelToniveau_etude = {
     [StudyLevel.autre]: "nc",
 };
 
-function computeFiliere(
+export function computeFiliere(
     program: Program,
     year: Year,
     expertTrack: ExpertTrack | undefined,
@@ -72,6 +72,7 @@ function computeFiliere(
     if (program == Program["ms-sis"]) return "securite_information"; //Mastère Spécialisé Sécurité de l’Information et des Systèmes MS-SIS - BAC + 6
     if (program == Program.badge) return "securite_offensive"; //Formation continue – Sécurité offensive (BADGE-SO) – Reverse Engineering (BADGE-RE)
     if (program == Program.expert) {
+        if(!expertTrack) expertTrack = ExpertTrack.LIA; //default value to avoid breaking changes
         if (expertTrack == ExpertTrack.LIA) {
             if (Year["1A"] == year 
              || Year["2A"] == year) return "developpeur_web"; //Expert - Titre Professionnel Développeur web et web mobile – BAC + 2
