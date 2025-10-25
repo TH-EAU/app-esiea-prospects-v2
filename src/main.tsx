@@ -17,6 +17,8 @@ const queryClient = new QueryClient()
 
 registerSW() // auto-update & offline
 
+document.getElementById("loader")?.classList.add("fade-out");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
@@ -40,3 +42,5 @@ createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+

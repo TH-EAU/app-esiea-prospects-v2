@@ -310,7 +310,8 @@ version:
       curl -sS --request GET --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
       --url $url > artifacts/mr.json || echo "[]">artifacts/mr.json
     - node scripts/bump-version.mjs "$last" $FORCE_RELEASE
-    #TODO : add "VITE_APP_VERSION=$VERSION" >> .env.production
+    # Ajoute aussi au dotenv pour que les jobs suivants l’aient
+    - echo "VITE_APP_VERSION=$VERSION" >> artifacts/version.env
   artifacts:
     reports:
       dotenv: artifacts/version.env
@@ -344,6 +345,7 @@ container:image:
     - when: never
   before_script:
     - cp ${APP_ENV_PRODUCTION} .env.production
+    - echo "VITE_APP_VERSION=$VERSION" > .env.production
     - cp ${SERVER_ENV_PRODUCTION} server/.env.production
     - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" > .env.compose
   script:
@@ -532,9 +534,9 @@ deploy:prod:
 
     # Rafraîchir les assets statiques montés sur un volume
     - echo "Refreshing static assets volume..."
-    - docker compose stop node || true
-    - docker compose rm -f node || true
-    - docker volume rm front-dist || true
+    - docker compose stop app-esiea-prospects-v2-app-1 || true
+    - docker compose rm -f app-esiea-prospects-v2-app-1 || true
+    - docker volume rm app-esiea-prospects-v2_front-dist || true
 
     # Redémarrage complet des conteneurs
     - echo "Restarting services..."
