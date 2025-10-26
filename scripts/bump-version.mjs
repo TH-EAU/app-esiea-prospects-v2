@@ -32,7 +32,7 @@ if (bump === 'major') {
 } else {
   p++;
 }
-const v = `${M}.${m}.${p}${manual}`;
+const v = `${M}.${m}.${p}`;
 fs.mkdirSync('artifacts', { recursive: true });
 fs.writeFileSync('artifacts/version.env', `VERSION=${v}\nTAG=v${v}\n`);
 //TODO : bump node package file with https://docs.npmjs.com/cli/v8/commands/npm-version
