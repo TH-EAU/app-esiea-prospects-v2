@@ -88,9 +88,11 @@ Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the ver
 
 For a fast, offline, dirty deployment procedure [see here](./fast_deploy.md)
 
+To run in dev local environnement use : 
+
 ```bash
-docker-compose up --build
-docker-compose down -v
+docker-compose -f docker-compose.dev.yml up --build
+docker-compose -f docker-compose.dev.yml down -v
 ```
 
 Docker deploy on VM `vance` accessible with public url <https://prospect.esiea.fr/>

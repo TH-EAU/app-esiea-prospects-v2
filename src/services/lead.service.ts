@@ -1,7 +1,7 @@
 import type { Lead } from "@/models/Lead";
 import type { SyncStatus } from "@/models/SyncStatus";
 import { create, deleteOne, LeadBDType, read, update } from "@/repositories/indexDb";
-import { mapLeadToHubspotContact } from "@/repositories/modelsToHubSpot";
+import { mapLeadToHubspotContact } from "@/utils/modelsToHubSpot";
 import {
     associateProspectsWithExhibition,
     upsertProspectsOnHubspot,
@@ -10,6 +10,7 @@ import type {
     AttendanceInput,
     UpsertProspectInput,
 } from "@/repositories/types/hubspot";
+import { leadsToCSV } from "@/utils/leadsToCSV";
 
 export const CreateLead = (lead: Lead) => {
     return create<Lead>(LeadBDType, lead);
@@ -61,4 +62,9 @@ export const SyncLeadsWithHubspot = async (leads: Lead[], exhibitionRemoteId: st
 
 export const DeleteLeads = (leadsIds: string[]) => {
     return Promise.all(leadsIds.map((leadId) => deleteOne(leadId)));
+};
+
+export const exportLeadsToCSV = async (leadsIds: string[]) => {
+    const leads = await GetAllLeadByleadsIds(leadsIds);
+    return leadsToCSV(leads);
 };

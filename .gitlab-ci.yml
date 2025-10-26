@@ -104,7 +104,7 @@ e2e-offline:
       artifacts: true
   # Run on change in e2e tests and source
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH)'
       changes:
         - 'src/**/*'
         - 'public/**/*'
@@ -147,6 +147,8 @@ typecheck:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
     - when: never
   extends: .node-base
   script:
@@ -167,6 +169,8 @@ lint:
   needs: []
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
     - when: never
   extends: .node-base
@@ -210,7 +214,7 @@ a11y:
       artifacts: true
   rules:
     # run on merge request and only if change in src code
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH)'
       changes:
         - 'src/**/*'
         - 'public/**/*'
@@ -262,7 +266,7 @@ osv:
   stage: security
   needs: [] # should be only if tests and type
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH)'
       changes:
         - 'pnpm-lock.yaml'
       when: on_success
@@ -309,7 +313,7 @@ version:
     - |
       curl -sS --request GET --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
       --url $url > artifacts/mr.json || echo "[]">artifacts/mr.json
-    - node scripts/bump-version.mjs "$last" $FORCE_RELEASE
+    - node scripts/bump-version.mjs "$last"
     # Ajoute aussi au dotenv pour que les jobs suivants l’aient
     - echo "VITE_APP_VERSION=$VERSION" >> artifacts/version.env
   artifacts:
@@ -446,13 +450,14 @@ release:gitlab:
         -H "Content-Type: application/json" \
         --data "@tag.json" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/tags"
+    - export RELEASE_TYPE=(($FORCE_RELEASE == "true")?"(Release forcée manuellement)":"Relase via CI")
     # Create release JSON payload
     - |
       cat > release.json <<EOF
       {
         "name": "ESIEA Prospects App v$VERSION",
         "tag_name": "v$VERSION",
-        "description": "Release v$VERSION disponible sur https://prospect.esiea.fr/",
+        "description": "Release v$VERSION disponible sur https://prospect.esiea.fr/ \n $RELEASE_TYPE",
         "assets": {
           "links": [
             {

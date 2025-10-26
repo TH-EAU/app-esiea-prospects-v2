@@ -1,6 +1,6 @@
 import type { Exhibition } from "@/models/Exhibition";
 import { create, ExhibitionBDType, read, readOne } from "@/repositories/indexDb";
-import { mapHubspotEventToExhibition } from "@/repositories/modelsToHubSpot";
+import { mapHubspotEventToExhibition } from "@/utils/modelsToHubSpot";
 import { getAllExhibitionsFromHubspot } from "@/repositories/proxyApi";
 
 export const getAllExhibitions = async (): Promise<Exhibition[]> => {

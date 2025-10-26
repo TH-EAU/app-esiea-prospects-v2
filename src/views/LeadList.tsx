@@ -16,6 +16,7 @@ import {
 } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type Dispatch, type SetStateAction, useState } from "react";
+import { FaFileCsv } from "react-icons/fa6";
 import {
     IoIosAdd,
     IoMdCloudDone, 
@@ -35,6 +36,7 @@ import { useDeleteLeads, useSyncLeads } from "@/hooks/lead.mutations";
 import { useLeadsByExhibition } from "@/hooks/lead.queries";
 import type { Lead } from "@/models/Lead";
 import { SyncStatus } from "@/models/SyncStatus";
+import { exportLeadsToCSV } from "@/services/lead.service";
 
 const LeadList = () => {
     const { exhibitionId } = useParams();
@@ -101,6 +103,34 @@ const LeadList = () => {
             },
         );
     };
+    
+    const onExportLeads = async () => {
+        if (!data) return;
+        const csv = await exportLeadsToCSV(checked);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const filename = `leads_${exhibitionId}_${Date.now()}.csv`;
+
+        // Use Chrome extension downloads API if available, otherwise fallback to a standard anchor download.
+        // The browser war is real :D
+        const w = window as any;
+        if (w.chrome && w.chrome.downloads && typeof w.chrome.downloads.download === "function") {
+            w.chrome.downloads.download({
+                url,
+                filename,
+                saveAs: true,
+            });
+        } else {
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            // Required for Firefox: add the element to the DOM
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    };
 
     return (
         <>
@@ -139,6 +169,11 @@ const LeadList = () => {
                             <Button variant="outline" size="sm" onClick={onSynchLeads}>
                                 <IoMdCloudUpload />
                                 Synchroniser
+                            </Button>
+                            <ActionBar.Separator />
+                            <Button variant="outline" size="sm" onClick={onExportLeads}>
+                                <FaFileCsv  />
+                                Exporter
                             </Button>
                         </ActionBar.Content>
                     </ActionBar.Positioner>
