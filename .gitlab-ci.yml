@@ -450,7 +450,7 @@ release:gitlab:
         -H "Content-Type: application/json" \
         --data "@tag.json" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/tags"
-    - export RELEASE_TYPE=(($FORCE_RELEASE == "true")?"(Release forcée manuellement)":"Relase via CI")
+    - export RELEASE_TYPE=$([ "$FORCE_RELEASE" == true ] && echo "Release forcée manuellement" || echo "Relase via CI")
     # Create release JSON payload
     - |
       cat > release.json <<EOF
