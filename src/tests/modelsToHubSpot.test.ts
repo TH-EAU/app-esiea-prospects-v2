@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { Campus, ExpertTrack, type Lead, Program, StudyLevel, Year } from "@/models/Lead";
 import { SyncStatus } from "@/models/SyncStatus";
-import { computeFiliere, mapLeadToHubspotContact } from "@/repositories/modelsToHubSpot";
+import { computeFiliere, mapLeadToHubspotContact } from "@/utils/modelsToHubSpot";
 
 describe("mapLeadToHubspotContact", () => {
     it("should map basic personal and formation info", () => {

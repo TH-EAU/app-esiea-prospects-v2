@@ -2,7 +2,7 @@ import type { Exhibition } from "@/models/Exhibition";
 import { ExpertTrack, type Lead, Program, StudyLevel, Year } from "@/models/Lead";
 import { SyncStatus } from "@/models/SyncStatus";
 
-import type { HubspotMarketingEvent, HubspotProspectProperties } from "./types/hubspot";
+import type { HubspotMarketingEvent, HubspotProspectProperties } from "../repositories/types/hubspot";
 
 export function mapHubspotEventToExhibition(event: HubspotMarketingEvent): Exhibition {
     return {

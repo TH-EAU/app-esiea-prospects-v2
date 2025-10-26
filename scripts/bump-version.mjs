@@ -1,6 +1,6 @@
 import fs from 'fs';
 const path = 'artifacts/mr.json';
-let [, , lastArgv = null,manualArgv=false] = process.argv;
+let [, , lastArgv = null] = process.argv;
 if (!fs.existsSync(path)) fs.writeFileSync(path, '[]', 'utf8');
 
 const mr = JSON.parse(fs.readFileSync(path, 'utf8'))[0] || {};
@@ -20,7 +20,6 @@ else if (/#[m]inor/.test(msg)) bump = 'minor';
 else if (/#[p]atch|#[h]otfix/.test(msg)) bump = 'patch';
 
 const last = (lastArgv || process.env.last || 'v0.0.0').replace(/^v/, '');
-const manual = manualArgv=="true"?"-manual":"";
 
 let [M, m, p] = last.split('.').map((n) => parseInt(n || '0', 10));
 if (bump === 'major') {
