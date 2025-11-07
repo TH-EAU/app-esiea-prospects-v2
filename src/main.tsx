@@ -15,8 +15,12 @@ import ThanksView from "./views/ThanksView.tsx";
 
 const queryClient = new QueryClient()
 
-registerSW() // auto-update & offline
+const updateSW = registerSW({
+  immediate: true,            // active au plus vite
+  onNeedRefresh() { updateSW(true); location.reload(); }, // auto-refresh si nouveau SW
+})
 
+console.log("ESIEA CRM App - Version "+import.meta.env.VITE_APP_VERSION+" with namespace "+import.meta.env.VITE_UUID_NAMESPACE);
 document.getElementById("loader")?.classList.add("fade-out");
 
 createRoot(document.getElementById("root")!).render(

@@ -26,7 +26,7 @@ app.set('view engine', 'html');
 app.use(logger('dev')); //only in dev
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cors())//FIXME : check allowed url ?
+app.use(cors({"origin": "*"}))//FIXME : check allowed url ?
 app.set('etag', false); 
 app.use(nocache());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -37,7 +37,9 @@ app.use((req, res, next) => {
 
 app.use('/', indexRouter);
 //ALL THIS SERVER FOR THIS 🤬 CORS CONFIG OBJECT
-app.use('/api',cors(), apiRouter);
+app.use('/api',cors({"origin": "*"}), apiRouter);
+
+console.log(app._router.stack)
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
@@ -48,6 +50,8 @@ app.use(function(req, res, next) {
 app.use(function(err, req, res) {
   // set locals, only providing error in development
   res.locals.message = err.message;
+  
+  console.error(err);
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
   // render the error page
