@@ -10,7 +10,7 @@
   - [x] Ajouter un prospect
   - [x] Tout supprimer (purge de la tablette, action explicite requise)
   - [x] Synchroniser les données
-  - [ ] Exporter en CSV (debug)
+  - [x] Exporter en CSV (debug)
   - [x] Changer le salon actuel
 
 ## 2. Panneau : Liste des prospects
@@ -72,3 +72,9 @@
 
 
 https://magecdn.com/tools/svg-loaders/pacman/
+
+create a branch called release from main
+compute version number
+
+bump node version number
+commit this change in release

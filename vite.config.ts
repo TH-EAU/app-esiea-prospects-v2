@@ -49,12 +49,22 @@ export default defineConfig({
             workbox: {
                 globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
                 navigateFallbackDenylist: [/^\/index\.html/],
+                runtimeCaching: [
+                    {
+                        urlPattern: ({ request }) => request.mode === "navigate",
+                        handler: "NetworkFirst",
+                        options: {
+                            cacheName: "html-nav",
+                            networkTimeoutSeconds: 3, 
+                        },
+                    },
+                ],
             },
         }),
         forbidTestImports(),
     ],
     css: {
-        transformer: 'lightningcss',
+        transformer: "lightningcss",
     },
     build: {
         minify: "esbuild",

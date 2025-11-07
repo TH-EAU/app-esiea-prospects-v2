@@ -11,14 +11,16 @@ function checkAccess() {
     return Date.now() < accessGrantedUntil;
 }
 
-router.get("/unlock", (req, res) => {
+router.get("/lock", (req, res) => {
     res.render("unlock.njk");
 });
 
 router.post("/unlock", (req, res) => {
     const { password } = req.body;
     if (password === PASSWORD) {
+        console.log("unlocked");
         accessGrantedUntil = Date.now() + TIMEOUT_MIN * 60 * 1000;
+        res.header("Refresh", "1");
         return res.redirect("/");
         //res.render('unlock.njk', { success: true });
     } else {
@@ -26,12 +28,11 @@ router.post("/unlock", (req, res) => {
     }
 });
 
-router.get("/", (req, res) => {
+const indexFn = function (req, res) {
     if (checkAccess()) {
         if (process.env.NODE_ENV === "development") {
             return res.redirect("http://localhost:5173"); //FIXME : magic number
         } else {
-            console.log("unlocking serving index");
             return res.sendFile("index.html", {
                 root: "dist",
                 headers: {
@@ -40,28 +41,11 @@ router.get("/", (req, res) => {
             });
         }
     } else {
-        console.log("denied");
-        return res.redirect("/unlock");
+        return res.redirect("/lock");
     }
-});
+};
 
-router.get("/index.html", (req, res) => {
-    if (checkAccess()) {
-        if (process.env.NODE_ENV === "development") {
-            return res.redirect("http://localhost:5173"); //FIXME : magic number
-        } else {
-            console.log("unlocking serving index");
-            return res.sendFile("index.html", {
-                root: "dist",
-                headers: {
-                    "Cache-Control": "no-cache",
-                },
-            });
-        }
-    } else {
-        console.log("denied");
-        return res.redirect("/unlock");
-    }
-});
+router.get("/", indexFn);
+router.get("/index.html", indexFn);
 
 export default router;

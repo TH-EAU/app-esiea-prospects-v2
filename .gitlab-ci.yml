@@ -198,7 +198,7 @@ bundles:
   extends: .node-base
   script:
     - node scripts/bundle-score.mjs # écrit artifacts/bundle.txt (js+css en kB)
-    - test $(cat artifacts/bundle.txt) -le 2000 # FIXME magic number
+    - test $(cat artifacts/bundle.txt) -le 2000 #FIXME magic number
   artifacts:
     when: always
     paths: [artifacts/bundle.txt]
