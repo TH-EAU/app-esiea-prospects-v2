@@ -351,6 +351,7 @@ container:image:
     - cp ${APP_ENV_PRODUCTION} .env.production
     - echo "VITE_APP_VERSION=$VERSION" >> .env.production
     - cp ${SERVER_ENV_PRODUCTION} server/.env.production
+    - echo "APP_VERSION=$VERSION" >> server/.env.production
     - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" > .env.compose
   script:
     - echo "Determine TAG (current variable is $TAG)"

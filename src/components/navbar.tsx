@@ -9,7 +9,7 @@ const Navbar = () => {
     return (
         <HStack alignItems="center" justify="space-between" >
             <Link to="/">
-                <Image src="/images/esiea.png" w={100} />
+                <Image src="images/esiea.png" w={100} />
             </Link>
             <IconButton variant="ghost" onClick={toggleColorMode}>
                 {colorMode === "dark" ? (<IoIosMoon />) : (<IoMdSunny />)}

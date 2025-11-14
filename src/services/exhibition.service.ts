@@ -1,7 +1,7 @@
 import type { Exhibition } from "@/models/Exhibition";
 import { create, ExhibitionBDType, read, readOne } from "@/repositories/indexDb";
-import { mapHubspotEventToExhibition } from "@/utils/modelsToHubSpot";
 import { getAllExhibitionsFromHubspot } from "@/repositories/proxyApi";
+import { mapHubspotEventToExhibition } from "@/utils/modelsToHubSpot";
 
 export const getAllExhibitions = async (): Promise<Exhibition[]> => {
   try {
@@ -19,7 +19,7 @@ export const getAllExhibitions = async (): Promise<Exhibition[]> => {
     }
     return [];
   } catch(e) {
-    console.error(e)
+    console.error(e);//FIXME only for dev
     console.info("Backend Offline, switching to IndexDB")
     return await read(ExhibitionBDType);
   }

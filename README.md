@@ -12,7 +12,7 @@
 
 This repository is a project for the ESIEA school, aimed at providing marketing team a simple PWA using ReactNative to collect prospects info during events (fairs, open days, etc.). The app communicates with HubSpot CRM API via a proxy server to store the collected data.
 
-App available at <https://prospect.esiea.fr/>. See [server readme](server/readme.md) for more details about the proxy server.
+App available at <https://prospect.esiea.fr/>. 
 
 ## Dev Requirement
 
@@ -38,19 +38,21 @@ cd <repository-directory>
 pnpm install
 ```
 
+3. Configure the 2 env file. Copy the `.env.example` as `.env.dev` and setup the variable if necessary. Same with `server/.env.example` as `server/.env.local` .
+
 ## Admin project
 
 ### Run in Dev
 
-3 app are required : 
+3 app are required to run.
 
-The main WebApp trough Vite
+The main WebApp trough Vite reloader (on <localhost:5173>)
 
 ```bash
 pnpm dev
 ```
 
-The proxy API
+The proxy API (on <localhost:3000> to relay to hubspot or the mock) See [server readme](server/readme.md) for more details about the proxy server.
 
 ```bash
 cd ./server
@@ -58,6 +60,24 @@ pnpm dev
 ```
 
 And the mock server should be run too (unless you run using the production tokens).
+
+It is available on [this link](https://gitlab.esiea.fr/quentin.vanbutsele/hubspot-mock) and expose to <localhost:4000>
+
+```bash
+cd ./hubspot-mock
+pnpm start
+```
+
+### Dev environnement with docker
+
+To run in dev local environnement with docker use : 
+
+```bash
+docker-compose -f docker-compose.dev.yml up --build
+docker-compose -f docker-compose.dev.yml down -v
+```
+
+Then reach <http://localhost:8083> and enjoy 🙂
 
 ### Quality
 
@@ -72,11 +92,9 @@ pnpm lint:pretty
 pnpm test
 ```
 
-### Build release
+### Build 
 
 The output will be on `dist/`. Releases artifacts are available [here](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases)
-
-docker build -t quentinvb/app-prospect-v2 .
 
 ```bash
 pnpm run build
@@ -84,20 +102,15 @@ pnpm run build
 
 Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the version, set the Merge Request label to `release:major | release:minor | release:patch`. A fallback uses `#major/#minor/#patch` keywords in the last commit message. Higher release level win.
 
-### Production
+## Production
 
 For a fast, offline, dirty deployment procedure [see here](./fast_deploy.md)
 
-To run in dev local environnement use : 
+But most of the time, rely on the `.gitlab-ci.yml` and the CI Pipeline.
 
-```bash
-docker-compose -f docker-compose.dev.yml up --build
-docker-compose -f docker-compose.dev.yml down -v
-```
+Docker deploy the app on VM `vance` accessible with public url <https://prospect.esiea.fr/>
 
-Docker deploy on VM `vance` accessible with public url <https://prospect.esiea.fr/>
-
-## CI scenarios
+### CI scenarios
 
 | Scenario                                      | Condition (`rules`)                                                 | Executed jobs (logical order)                                                                                                              |
 | --------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |

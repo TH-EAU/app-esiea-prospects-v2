@@ -3,7 +3,7 @@
 ## Vue d’ensemble
 
 L’idée est d’avoir un serveur qui tourne en continu, mais dont l’accès à la distribution de l’application **PWA** est verrouillé par défaut.  
-L'équipe admission peut déverrouiller cet accès via un **formulaire avec mot de passe**, ce qui ouvre l’accès pour une durée limitée (ex. 1 heure).  
+L'équipe admission peut déverrouiller cet accès via un **formulaire avec mot de passe**, ce qui ouvre l’accès à la PWA.  
 Ensuite, l’accès se referme automatiquement.
 
 ## Composants principaux
@@ -22,10 +22,9 @@ Ensuite, l’accès se referme automatiquement.
 
 1. Le serveur est **toujours actif**.
 2. Par défaut, le dossier de la PWA n’est **pas accessible**.
-3. La collègue accède à un **formulaire protégé par mot de passe**.
+3. L'utilisateur accède à un **formulaire protégé par mot de passe**.
 4. Après validation du mot de passe :
-   - Le dossier devient accessible pendant une durée limitée (ex. 1h).
-   - Après ce délai, l’accès est automatiquement désactivé.
+   - Le dossier devient accessible le temps de charger index.html et la PWA puis automatiquement désactivé.
 5. La PWA utilise les **endpoints hashés** de l’API miroir HubSpot pour éviter la découverte par brute-force.
 
 ## Schéma récap
@@ -39,13 +38,78 @@ graph TD
         NODE["Node.js<br> (Formulaire + Timer)"]
     end
 
-    COLLEGUE[Maëlle 👩] -->|Accès formulaire <br> sur URL interne| NODE
+    COLLEGUE[Equipe admission 👩] -->|Accès formulaire <br> sur URL interne| NODE
     NODE -->|Déverrouille🔐| NGINX
     NGINX -->|Autorise temporairement| PWA
 
     TABLETTE[📱 Appareil utilisateur] -->|Accès PWA <br> sur URL interne| NGINX
     TABLETTE -->|Appels API <br> sur URL externe| PROXY
     PROXY -->|Redirection| HUBSPOT((HubSpot API))
+```
+
+## Diagramme de séquence complet
+
+``` mermaid
+sequenceDiagram
+    autonumber
+
+    participant B as Navigateur<br/>(Client)
+    participant N as Nginx
+    participant X as Express<br/>(Node.js)
+    participant SW as Service Worker<br/>(scope /app)
+    participant FS as Fichiers<br/>(/usr/share/nginx/html/app)
+
+    Note over B,N: --- Phase 1 : Accès initial non débloqué ---
+
+    B->>N: GET /
+    N->>X: proxy_pass / (no matching file)
+    X->>B: 302 Redirect → /lock
+
+    B->>N: GET /lock
+    N->>X: proxy_pass /lock
+    X->>B: unlock.njk (page mot de passe)
+
+    Note over B,N: --- Phase 2 : Formulaire de déverrouillage ---
+
+    B->>N: POST /unlock (password)
+    N->>X: proxy_pass /unlock
+    X->>X: Vérifie le mot de passe
+    X->>B: 302 Redirect → /app/?r=timestamp
+
+    Note over B,N: --- Phase 3 : Accès à l'app sous /app ---
+
+    B->>N: GET /app/?r=ts
+    N->>X: proxy_pass /app/?r=ts
+    X->>X: Vérifie accessGranted == true
+    X->>X: accessGranted ← false (PROD uniquement)
+    X->>B: sendFile(/app/index.html)
+
+    Note over B,SW: Le SW peut maintenant être installé
+
+    B->>SW: Enregistrement du SW (registerSW)
+    SW->>FS: Precache index.html + assets
+    SW-->>B: App disponible offline
+
+    Note over B,N: --- Phase 4 : Navigation interne (online) ---
+
+    B->>N: GET /app/*
+    N->>FS: try_files $uri (fallback)
+    alt Fichier trouvé
+        FS-->>B: Asset (cache HTTP)
+    else Aucun fichier
+        SW-->>B: Réponse PWA depuis le cache
+    end
+
+    Note over B,SW: --- Phase 5 : Mode hors-ligne ---
+
+    B-->>SW: GET /app/index.html (offline)
+    SW-->>B: index.html offline (precache)
+
+    B-->>SW: GET /app/assets/* (offline)
+    SW-->>B: asset depuis cache
+
+    Note over B: L'application continue de fonctionner hors-ligne
+
 ```
 
 ## To-Do List

@@ -8,7 +8,7 @@ import importPlugin from 'eslint-plugin-import';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 export default [
-  { ignores: ['dist', 'build', 'server','coverage', 'node_modules'] },
+  { ignores: ['dist','public', 'build', 'server','coverage', 'node_modules'] },
   { 
     ...js.configs.recommended,
     files: ['**/*.js'],

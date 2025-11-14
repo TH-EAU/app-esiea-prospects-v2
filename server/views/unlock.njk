@@ -3,25 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <title>Déverrouillage de l'accès</title>
-  <style>
-    body {
-      background-color: black;
-      color:lime;
-      font-family: monospace;
-      margin: 2em auto;
-      max-width: 400px;
-      text-align: center;
-    }
-    input[type="password"], button {
-      background-color: transparent;
-      padding: 0.5em;
-      margin: 1em 0;
-      width: 100%;
-      font-size: 1em;
-      border: 2px solid green; 
-      color: lime;
-    }
-  </style>
+  <link rel="icon" type="image/png" href="/favicon.ico" />
+  <link rel="stylesheet" type="text/css" href="/stylesheets/styles.css" />
 </head>
 <body>
   <h1>Déverrouiller l'accès</h1>
@@ -32,13 +15,13 @@
   {% if success %}
     <p style="color:green;">Déverrouillage</p>
     <script>
-      location.reload();
+      window.location.replace("/");
     </script>
   {% endif %}
 
   <form method="POST" action="/unlock">
-    <input type="password" name="password" placeholder="Mot de passe" required />
-    <button type="submit">Déverrouiller</button>
+    <input type="password" name="password" placeholder="Mot de passe" required autocomplete="off"/>
+    <input type="submit" value="Déverrouiller"/>
   </form>
 </body>
 </html>
