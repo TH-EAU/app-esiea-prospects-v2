@@ -21,18 +21,25 @@ function forbidTestImports(): Plugin {
 }
 
 export default defineConfig({
+    base: "/app/",
+
     plugins: [
         react(),
         tsconfigPaths(),
         VitePWA({
+            base: "/app/",
+            scope: "/app/",
             registerType: "autoUpdate",
+            strategies: "generateSW",
             manifest: {
                 name: "ESIEA Prospects",
                 short_name: "esiea-prospects",
-                start_url: "/",
+                start_url: "/app/",
+                scope: "/app/",
                 display: "standalone",
                 background_color: "#101E42",
                 theme_color: "#0ea5e9",
+
                 icons: [
                     {
                         src: "images/android-launchericon-192-192.png",
@@ -46,19 +53,43 @@ export default defineConfig({
                     },
                 ],
             },
+            includeAssets: ["favicon.ico"],
             workbox: {
-                globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
-                navigateFallbackDenylist: [/^\/index\.html/],
+                importScripts: [
+                    //"sw-reset-cache.js",
+                ],
+                  globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+                clientsClaim: true,
+                skipWaiting: true,
+                navigateFallback: "/app/index.html",
+                navigateFallbackDenylist: [/^\/lock/, /^\/unlock/, /^\/api\//, /^\/app\/sw.*\.js$/],
                 runtimeCaching: [
                     {
-                        urlPattern: ({ request }) => request.mode === "navigate",
+                        urlPattern: /\/app\/.*\.(js|css|woff2?|png|svg|webmanifest)/,
+                        handler: "CacheFirst",
+                        options: {
+                            cacheName: "static-assets",
+                            expiration: {
+                                maxEntries: 50,
+                                maxAgeSeconds: 86400 * 7,
+                            },
+                        },
+                    },
+                    {
+                        urlPattern: /\/app\/index\.html$/,
                         handler: "NetworkFirst",
                         options: {
-                            cacheName: "html-nav",
-                            networkTimeoutSeconds: 3, 
+                            cacheName: "html-cache",
+                            expiration: {
+                                maxEntries: 1,
+                                maxAgeSeconds: 86400,
+                            },
                         },
                     },
                 ],
+            },
+            devOptions: {
+                enabled: true,
             },
         }),
         forbidTestImports(),

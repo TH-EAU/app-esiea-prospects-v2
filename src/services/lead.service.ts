@@ -1,7 +1,6 @@
 import type { Lead } from "@/models/Lead";
 import type { SyncStatus } from "@/models/SyncStatus";
 import { create, deleteOne, LeadBDType, read, update } from "@/repositories/indexDb";
-import { mapLeadToHubspotContact } from "@/utils/modelsToHubSpot";
 import {
     associateProspectsWithExhibition,
     upsertProspectsOnHubspot,
@@ -11,6 +10,7 @@ import type {
     UpsertProspectInput,
 } from "@/repositories/types/hubspot";
 import { leadsToCSV } from "@/utils/leadsToCSV";
+import { mapLeadToHubspotContact } from "@/utils/modelsToHubSpot";
 
 export const CreateLead = (lead: Lead) => {
     return create<Lead>(LeadBDType, lead);

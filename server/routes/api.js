@@ -98,4 +98,8 @@ router.post(
     },
 );
 
+router.get("/",(req,res)=>{
+    res.send("API Online");
+})
+
 export default router;

@@ -3,29 +3,71 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
-import { registerSW } from 'virtual:pwa-register'
+import { registerSW } from "virtual:pwa-register";
 
 import Navbar from "./components/navbar.tsx";
 import { Provider } from "./components/ui/provider.tsx";
 import { ToastProvider } from "./contexts/ToastContext.tsx";
+import { checkAppVersion } from "./utils/sw-version-check.ts";
 import ExhibitionsList from "./views/ExhibitionsList.tsx";
 import LeadForm from "./views/LeadForm.tsx";
 import LeadList from "./views/LeadList.tsx";
 import ThanksView from "./views/ThanksView.tsx";
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient();
 
-const updateSW = registerSW({
-  immediate: true,            // active au plus vite
-  onNeedRefresh() { updateSW(true); location.reload(); }, // auto-refresh si nouveau SW
-})
+if (location.search.startsWith("?r=")) {
+  const keys = await caches.keys();
+  for (const key of keys) {
+    if (key.includes("workbox-precache") || key.includes("workbox-cache")) {
+      console.log("[SW] Purging old cache:", key);
+      await caches.delete(key);
+    }
+  }
+  history.replaceState(null, "", "/app/");
+}
 
-console.log("ESIEA CRM App - Version "+import.meta.env.VITE_APP_VERSION+" with namespace "+import.meta.env.VITE_UUID_NAMESPACE);
+if (location.pathname.startsWith("/app")) {
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      checkAppVersion(import.meta.env.VITE_APP_VERSION).then((hasNewVersion) => {
+        if (hasNewVersion) {
+          updateSW(true);
+          location.reload();
+        } else {
+          console.log("[SW] No new version — skip reload.");
+        }
+      });
+    },
+  });
+
+  setInterval(() => {
+    if (navigator.onLine) {
+      checkAppVersion(import.meta.env.VITE_APP_VERSION).then((hasNewVersion) => {
+        if (hasNewVersion) {
+          console.log("[SW] New version detected, updating...");
+          updateSW(true);
+          location.reload();
+        } else {
+          console.log("[SW] No new version on interval check.");
+        }
+      });
+    }
+  }, 60 * 1 * 1000); // toutes les 10 minutes
+}
+
+console.log(
+  "ESIEA CRM App - Version " +
+    import.meta.env.VITE_APP_VERSION +
+    " with namespace " +
+    import.meta.env.VITE_UUID_NAMESPACE,
+);
 document.getElementById("loader")?.classList.add("fade-out");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename="/app">
       <QueryClientProvider client={queryClient}>
         <Provider>
           <ToastProvider>
@@ -44,7 +86,5 @@ createRoot(document.getElementById("root")!).render(
         </Provider>
       </QueryClientProvider>
     </BrowserRouter>
-  </StrictMode>
+  </StrictMode>,
 );
-
-

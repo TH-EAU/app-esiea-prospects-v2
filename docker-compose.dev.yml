@@ -6,14 +6,16 @@ services:
     ports:
       - "3000:3000"
     env_file: 
-      - path: "./.env.dev"
+      - path: "./.env.dev.local"
         required: true
-      - path: "./server/.env.local"
+      - path: "./server/.env.docker.local"
         required: true
     environment:
       - NODE_ENV=production
     volumes:
       - front-dist:/server/public
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
   nginx:
     build:
