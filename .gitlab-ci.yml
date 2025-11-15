@@ -311,7 +311,7 @@ version:
     - url="$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests"
     # Cherche la MR liée à ce commit et ses labels
     - |
-      curl -sS --request GET --header "PRIVATE-TOKEN: $GITLAB_TOKEN" " \
+      curl -sS --request GET --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
       --url $url > artifacts/mr.json || echo "[]">artifacts/mr.json
     - node scripts/bump-version.mjs "$last"
     - cat artifacts/version.env
