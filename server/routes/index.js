@@ -10,7 +10,7 @@ router.get("/", (req, res) => {
     res.redirect("/lock");
 });
 router.get("/lock", (req, res) => {
-    res.render("unlock.njk");
+    res.render("unlock.njk", { version: process.env.APP_VERSION });
 });
 
 router.post("/unlock", (req, res) => {
@@ -22,7 +22,7 @@ router.post("/unlock", (req, res) => {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         res.redirect("/app/index.html?r=" + Date.now());
     } else {
-        res.render("unlock.njk", { error: "Mot de passe incorrect" });
+        res.render("unlock.njk", { error: "Mot de passe incorrect", version: process.env.APP_VERSION });
     }
 });
 
