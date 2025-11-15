@@ -44,6 +44,7 @@ if (location.pathname.startsWith("/app")) {
     },
   });
 
+  //FIXME : should be button available for user to click
   setInterval(() => {
     if (navigator.onLine) {
       checkAppVersion(import.meta.env.VITE_APP_VERSION)
@@ -57,7 +58,7 @@ if (location.pathname.startsWith("/app")) {
         }
       });
     }
-  }, 60 * 1 * 1000); // toutes les 1 minutes
+  }, 60 * 5 * 1000); // toutes les 5 minutes
 }
 
 console.log(
