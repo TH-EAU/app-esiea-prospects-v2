@@ -353,6 +353,9 @@ container:image:
     - cp ${SERVER_ENV_PRODUCTION} server/.env.production
     - echo "APP_VERSION=$VERSION" >> server/.env.production
 
+    - cat .env.production
+    - cat server/.env.production
+
     - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" > .env.compose
   script:
     - echo "Determine TAG (current variable is $TAG)"
@@ -523,10 +526,14 @@ deploy:prod:
     - echo "====> Fetching latest configuration from Git..."
     - git fetch --all
     - git reset --hard origin/$CI_COMMIT_BRANCH
+
     - cp ${APP_ENV_PRODUCTION} .env.production
+    - echo "VITE_APP_VERSION=$VERSION" >> .env.production
+
     - mkdir -p server
     - cp ${SERVER_ENV_PRODUCTION} server/.env.production
-
+    - echo "APP_VERSION=$VERSION" >> server/.env.production
+    
   script:
     - echo "===== Starting deployment on production ====="
     - echo "Using TAG=$TAG (from version job)"

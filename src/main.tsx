@@ -28,6 +28,8 @@ if (location.search.startsWith("?r=")) {
 }
 
 if (location.pathname.startsWith("/app")) {
+  console.log("[SW] Configure auto-update.");
+
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
