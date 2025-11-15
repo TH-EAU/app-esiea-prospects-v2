@@ -44,7 +44,8 @@ if (location.pathname.startsWith("/app")) {
 
   setInterval(() => {
     if (navigator.onLine) {
-      checkAppVersion(import.meta.env.VITE_APP_VERSION).then((hasNewVersion) => {
+      checkAppVersion(import.meta.env.VITE_APP_VERSION)
+      .then((hasNewVersion) => {
         if (hasNewVersion) {
           console.log("[SW] New version detected, updating...");
           updateSW(true);
@@ -54,7 +55,7 @@ if (location.pathname.startsWith("/app")) {
         }
       });
     }
-  }, 60 * 1 * 1000); // toutes les 10 minutes
+  }, 60 * 1 * 1000); // toutes les 1 minutes
 }
 
 console.log(
