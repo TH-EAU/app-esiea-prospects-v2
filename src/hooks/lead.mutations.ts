@@ -23,6 +23,7 @@ export const useSyncLeads = () => {
 			const leads = await GetAllLeadByleadsIds(leadsIds);
 			await SyncLeadsWithHubspot(leads, exhibitionId);
 			await UpdateLeadsStatus(leads, SyncStatus.SYNCED);
+			return leads;
 		}
 	});
 }

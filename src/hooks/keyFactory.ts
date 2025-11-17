@@ -17,4 +17,6 @@ export const leadKeys = {
 	details: () => [...leadKeys.all, "detail"] as const,
 	detail: (id: string) => [...leadKeys.details(), id] as const,
 	byExhibition: (exhibitionId: string) => [...leadKeys.lists(), { exhibitionId }] as const,
+	countByExhibition: (exhibitionId: string) => [...leadKeys.lists(), "count", exhibitionId] as const,
+	countSyncedByExhibition: (exhibitionId: string) => [...leadKeys.lists(), "count", "synced", exhibitionId] as const,
 };

@@ -10,14 +10,20 @@
 -   **Build** : [![Build](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
     [![Latest Release](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases)
 
-This repository is a project for the ESIEA school, aimed at providing marketing team a simple PWA using ReactNative to collect prospects info during events (fairs, open days, etc.). The app communicates with HubSpot CRM API via a proxy server to store the collected data.
+## App description
 
-App available at <https://prospect.esiea.fr/>. 
+This project for the [ESIEA](https://www.esiea.fr) school, aimed at providing marketing team a simple [PWA](https://developer.mozilla.org/fr/docs/Web/Progressive_web_apps) app using [React](https://fr.react.dev) with [VitePWA](https://vite-pwa-org.netlify.app) to collect prospects info during events (fairs, open days, etc.). The app communicates with [HubSpot](https://www.hubspot.fr) CRM API through a proxy server to store the collected data.
+
+This technology choice enable platform agnostic execution on android tablet, iPad, smartphone, even a desktop browser. Furthermore it allows the dev teams to use the full power of modern web technologies.
+
+But the PWA technology come with a high cost concerning assets caching management, cache invalidation and app reloading. (see [MR23](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/merge_requests/23))
+
+App is available at <https://prospect.esiea.fr/>.
 
 ## Dev Requirement
 
--   Node LTS (≥ 22)
--   pnpm
+- Node LTS (≥ 22)
+- pnpm
 
 Recommended VSCode Extension are present in `.vscode/extensions.json` and should be automatically installed.
 
@@ -36,30 +42,43 @@ cd <repository-directory>
 
 ```bash
 pnpm install
+cd ./server
+pnpm install
 ```
 
-3. Configure the 2 env file. Copy the `.env.example` as `.env.dev` and setup the variable if necessary. Same with `server/.env.example` as `server/.env.local` .
+3. Configure the 2 env file. Copy the`.env.example` as `.env.dev` and setup the variable if necessary. Same with `server/.env.example` as `server/.env.local` .
+
+```bash
+cp .env.example .env.local
+cp .server/env.example .server/.env.local
+```
+The env variable must respect those constraints : 
+
+- `VITE_UUID_NAMESPACE` and  `UUID_NAMESPACE` must be the same.
+- `HUBSPOT_BASE_URL` redirect to the mock url (see below)
+- `HUBSPOT_ACCESS_TOKEN` must be the hubspot secret token (ask your admin) or the token from the mock in server.js
+- `HUBSPOT_CLIENT_SECRET` is only required in production
 
 ## Admin project
 
-### Run in Dev
+### Run in dev locally
 
-3 app are required to run.
+To run in dev local environnement with nodemon, you need to create the 2 `.env` file (see above). 3 app are required to run locally.
 
-The main WebApp trough Vite reloader (on <localhost:5173>)
+The **main WebApp** trough Vite reloader (on <localhost:5173>)
 
 ```bash
 pnpm dev
 ```
 
-The proxy API (on <localhost:3000> to relay to hubspot or the mock) See [server readme](server/readme.md) for more details about the proxy server.
+The **proxy API** (on <localhost:3000> to relay to hubspot or the mock) See [server readme](server/readme.md) for more details about the proxy server and the security process.
 
 ```bash
 cd ./server
 pnpm dev
 ```
 
-And the mock server should be run too (unless you run using the production tokens).
+And **the mock server** should be run too unless you run using the production tokens and send data to the real production (you punk !).
 
 It is available on [this link](https://gitlab.esiea.fr/quentin.vanbutsele/hubspot-mock) and expose to <localhost:4000>
 
@@ -68,16 +87,26 @@ cd ./hubspot-mock
 pnpm start
 ```
 
-### Dev environnement with docker
+### Run in Dev environnement with docker
 
-To run in dev local environnement with docker use : 
+The app is deployed using the [ESIEA Gitlab forge](https://gitlab.esiea.fr) and containers. The whole PWA mechanism and cache relay heavily on the Node.JS Proxy server and NGinx reverse proxy. To develop (and debug) this architecture, the dev environnement can be fully setup with docker locally.
+
+To run in dev local environnement with docker, you need to create 2 .env file from the previous one.
+
+```bash
+cp .env.local .env.dev.local
+cp .server/env.local .server/.env.dev.local
+```
+
+Change the variable `VITE_HUBSPOT_PROXY_BASE_URL` in the `.env.local` at the root to <localhost:8083>. Then you can run :
 
 ```bash
 docker-compose -f docker-compose.dev.yml up --build
 docker-compose -f docker-compose.dev.yml down -v
 ```
 
-Then reach <http://localhost:8083> and enjoy 🙂
+Then reach <http://localhost:8083> and enjoy 🙂.
+Note : the volume with the assets is shared (and regenerated each build) so the `-v` argument is required to teardown the volume. (It should be improved)
 
 ### Quality
 
@@ -92,7 +121,7 @@ pnpm lint:pretty
 pnpm test
 ```
 
-### Build 
+### Build
 
 The output will be on `dist/`. Releases artifacts are available [here](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases)
 
@@ -100,11 +129,11 @@ The output will be on `dist/`. Releases artifacts are available [here](https://g
 pnpm run build
 ```
 
-Version uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the version, set the Merge Request label to `release:major | release:minor | release:patch`. A fallback uses `#major/#minor/#patch` keywords in the last commit message. Higher release level win.
+Versions uses [SemVer](https://semver.org/lang/fr/) nomenclature. To bump the version, set the Merge Request label to `release:major | release:minor | release:patch`. A fallback uses `#major/#minor/#patch` keywords in the last commit message. Higher release level win.
 
 ## Production
 
-For a fast, offline, dirty deployment procedure [see here](./fast_deploy.md)
+For a fast, offline, dirty deployment procedure [see here](./fast_deploy.md).
 
 But most of the time, rely on the `.gitlab-ci.yml` and the CI Pipeline.
 

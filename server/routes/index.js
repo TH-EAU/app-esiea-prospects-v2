@@ -32,7 +32,7 @@ const indexFn = function (req, res) {
         return res.status(403).render("denied.njk");
     }
     if (process.env.NODE_ENV === "development") {
-        return res.redirect("http://localhost:5173/app");
+        return res.redirect("http://localhost:5173/app/");
     }
 
     // PROD : servir une seule fois puis verrouiller

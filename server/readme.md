@@ -11,7 +11,7 @@ Ensuite, l’accès se referme automatiquement.
 - **Nginx**
   - Sert la PWA
   - Fait office de proxy vers HubSpot
-- **Conteneur Node.js** (géré par **PM2** par exemple)
+- **Conteneur Node.js** 
   - Gère le formulaire de déverrouillage (mot de passe)
   - Active/désactive l’accès au dossier de distribution
 - **Endpoints hashés**
@@ -35,7 +35,7 @@ graph TD
         NGINX[Nginx]
         PWA[["Dossier <code>/dist</code> (PWA)"]]
         PROXY["API Proxy + clef Hubspots<br> (routes hashées)"]
-        NODE["Node.js<br> (Formulaire + Timer)"]
+        NODE["Node.js<br> (Formulaire)"]
     end
 
     COLLEGUE[Equipe admission 👩] -->|Accès formulaire <br> sur URL interne| NODE
@@ -43,6 +43,7 @@ graph TD
     NGINX -->|Autorise temporairement| PWA
 
     TABLETTE[📱 Appareil utilisateur] -->|Accès PWA <br> sur URL interne| NGINX
+    COLLEGUE-->TABLETTE
     TABLETTE -->|Appels API <br> sur URL externe| PROXY
     PROXY -->|Redirection| HUBSPOT((HubSpot API))
 ```

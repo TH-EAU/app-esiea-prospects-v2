@@ -261,7 +261,7 @@ const LeadCard = ({
                     <HStack>
                         <Box
                             as="span"
-                            color={lead.status === SyncStatus.SYNCED ? "orange.400" : "grey.500"}
+                            color={lead.status === SyncStatus.SYNCED ? "green.400" : "grey.500"}
                         >
                             {lead.status === SyncStatus.SYNCED ? (
                                 <IoMdCloudDone />

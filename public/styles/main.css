@@ -32,8 +32,8 @@ body {
 footer {
     position: fixed;
     bottom: 0;
-    right: 0;
-    color: white;
+    right: 0.5em;
+    color: grey;
     font-size: 0.6em;
     font-family: Arial, Helvetica, sans-serif;
 }

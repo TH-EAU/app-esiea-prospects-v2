@@ -14,8 +14,14 @@ import LeadForm from "./views/LeadForm.tsx";
 import LeadList from "./views/LeadList.tsx";
 import ThanksView from "./views/ThanksView.tsx";
 
-const queryClient = new QueryClient();
+//about app version
+let about = `ESIEA CRM App - Version ${import.meta.env.VITE_APP_VERSION}`;
+if (import.meta.env.VITE_APP_VERSION.includes("dev")) {
+  about += ` with namespace ${import.meta.env.VITE_UUID_NAMESPACE}`;
+}
+console.log(about);
 
+// Purge old caches if redirected from root
 if (location.search.startsWith("?r=")) {
   const keys = await caches.keys();
   for (const key of keys) {
@@ -27,8 +33,9 @@ if (location.search.startsWith("?r=")) {
   history.replaceState(null, "", "/app/");
 }
 
+//set up service worker with auto update
 if (location.pathname.startsWith("/app")) {
-  console.log("[SW] Configure auto-update.");
+  console.log("[SW] Auto-update configured.");
 
   const updateSW = registerSW({
     immediate: true,
@@ -47,8 +54,7 @@ if (location.pathname.startsWith("/app")) {
   //FIXME : should be button available for user to click
   setInterval(() => {
     if (navigator.onLine) {
-      checkAppVersion(import.meta.env.VITE_APP_VERSION)
-      .then((hasNewVersion) => {
+      checkAppVersion(import.meta.env.VITE_APP_VERSION).then((hasNewVersion) => {
         if (hasNewVersion) {
           console.log("[SW] New version detected, updating...");
           updateSW(true);
@@ -61,14 +67,9 @@ if (location.pathname.startsWith("/app")) {
   }, 60 * 5 * 1000); // toutes les 5 minutes
 }
 
-console.log(
-  "ESIEA CRM App - Version " +
-    import.meta.env.VITE_APP_VERSION +
-    " with namespace " +
-    import.meta.env.VITE_UUID_NAMESPACE,
-);
 document.getElementById("loader")?.classList.add("fade-out");
 
+const queryClient = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter basename="/app">
