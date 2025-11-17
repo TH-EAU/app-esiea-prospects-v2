@@ -39,6 +39,8 @@ export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties {
         alternance_souhaitee:
             lead.isCfa || computeAlternance(lead.program, lead.year) ? "oui" : "non",
         international_souhaite: lead.isInternational ? "oui" : "non",
+        //workflow
+        type_origine: "externes",
     };
 }
 
