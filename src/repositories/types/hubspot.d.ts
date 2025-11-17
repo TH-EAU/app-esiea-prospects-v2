@@ -39,6 +39,9 @@ export interface HubspotProspectProperties {
   filiere_souhaitee: string; //<= there be dragonz
   alternance_souhaitee: string;
   international_souhaite: string;
+  
+  //workflow
+  type_origine: string;
 
   [key: string]: any;
 }
