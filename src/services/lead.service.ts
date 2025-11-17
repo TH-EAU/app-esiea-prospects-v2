@@ -31,7 +31,7 @@ export const GetAllLeadByleadsIds = async (leadsIds: string[]) => {
 };
 
 export const UpdateLeadsStatus = async (leads: Lead[], status: SyncStatus) => {
-    await Promise.all(leads.map((lead) => update(LeadBDType, { ...lead, status })));
+    return (await Promise.all(leads.map((lead) => update(LeadBDType, { ...lead, status })))) as Lead[];
 };
 
 // Synchro trough HubSpot API

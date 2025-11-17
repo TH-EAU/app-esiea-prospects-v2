@@ -26,11 +26,26 @@ vi.mock('@/hooks/exhibition.queries', () => ({
   useExhibitions: vi.fn(),
 }));
 
+vi.mock('@/hooks/lead.queries', () => ({
+  useProspectCount: vi.fn(),
+  useProspectSyncedCount: vi.fn(),
+}));
+
 import { useExhibitions } from '@/hooks/exhibition.queries';
+import { useProspectCount, useProspectSyncedCount } from '@/hooks/lead.queries';
 
 describe('ExhibitionsList', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Default mock return values for lead query hooks
+    (useProspectCount as any).mockReturnValue({
+      data: 0,
+      isLoading: false,
+    });
+    (useProspectSyncedCount as any).mockReturnValue({
+      data: 0,
+      isLoading: false,
+    });
   });
 
   it('should display a list of exhibitions sorted by creation date', () => {
