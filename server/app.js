@@ -42,7 +42,7 @@ app.use("/api", cors({ origin: "*" }), apiRouter);
 if (process.env.NODE_ENV === "development") {
     import("express-list-endpoints").then((module) => {
         const expressListEndpoints=module.default;
-        console.log(expressListEndpoints(app));
+        //console.log(expressListEndpoints(app));
     });
 }
 

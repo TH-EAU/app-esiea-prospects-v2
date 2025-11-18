@@ -29,6 +29,7 @@ body {
 .spinner img {
     filter: brightness(0) saturate(100%) invert(100%) drop-shadow(2px 2px 4px cyan);
 }
+
 footer {
     position: fixed;
     bottom: 0;
