@@ -3,8 +3,10 @@
     const sides = document.getElementsByClassName("side-content");
 
     // Config
+    console.log(window.outerWidth);
     const BLOCKS_PER_SIDE =
-      window.innerWidth > 1200 ? 400 : 250; // moins d'éléments
+      window.outerWidth > 770 ? 400 : 150; // moins d'éléments
+    console.log(BLOCKS_PER_SIDE)
     const UPDATE_COUNT = Math.floor(BLOCKS_PER_SIDE * 0.3); // ~30 %
     const UPDATE_DELAY = 1200; // ms
 

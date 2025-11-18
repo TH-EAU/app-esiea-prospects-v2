@@ -1,22 +1,18 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <title>Accès refusé</title>
+{% extends "base.html" %}
+{% block title %}Accès refusé{% endblock %}
+{% block custom_head %}
   <meta http-equiv="refresh" content="2; url=/lock">
   <style>
     body {
       background-color: black;
-      color:lime;
+      color: lime;
       font-family: monospace;
       margin: 2em auto;
       max-width: 400px;
       text-align: center;
     }
-    
   </style>
-</head>
-<body>
+{% endblock %}
+{% block content %}
   <p style="color:red;">Accès refusé. Redirection...</p>
-</body>
-</html>
+{% endblock %}
