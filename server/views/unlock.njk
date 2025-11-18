@@ -1,25 +1,27 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <title>Déverrouillage de l'accès</title>
-  <link rel="icon" type="image/png" href="/favicon.ico" />
-  <link rel="stylesheet" type="text/css" href="/stylesheets/styles.css" />
+{% extends "base.njk" %}
+
+{% block title %}
+Déverrouillage de l'accès
+{% endblock %}
+
+{% block custom_head %}
+  <link rel="stylesheet" type="text/css" href="/stylesheets/styles.css"/>
   <script src="/javascript/letters.js"></script>
-</head>
-<body>
-    <div class="side">
-      <div class="side-content left">
-        Labore nisi amet veniam nostrud laborum sint mollit Lorem ullamco sint eiusmod ea. Exercitation commodo in reprehenderit cupidatat laborum id minim ullamco. Sit ipsum quis culpa cupidatat magna quis est anim sunt. Quis aute proident enim sunt fugiat velit.
+{% endblock %}
+
+{% block content %}
+  <div class="side">
+    <div class="side-content left">
+        0000
       </div>
-    </div>
-    <main>
-      <div>
-        <figure>
-        <img src="/images/esiea.png" alt="ESIEA" />
+  </div>
+  <main>
+    <div>
+      <figure>
+        <img src="/images/esiea.png" alt="ESIEA"/>
       </figure>
       <p>
-    <small>v{{version}}</small>
+        <small>v{{version}}</small>
       </p>
 
       {% if error %}
@@ -28,7 +30,9 @@
       {% if success %}
         <p style="color:green;">Déverrouillage</p>
         <script>
-          window.location.replace("/");
+          window
+            .location
+            .replace("/");
         </script>
       {% endif %}
 
@@ -36,12 +40,11 @@
         <input type="password" name="password" placeholder="Mot de passe" required autocomplete="off"/>
         <input type="submit" value="Déverrouiller"/>
       </form>
-      </div>
-    </main>
-    <div class="side">
-      <div class="side-content right">
-        Occaecat officia consequat tempor ullamco. Occaecat dolore ullamco cillum ut ullamco sint pariatur voluptate ipsum esse qui laboris irure. Incididunt pariatur est dolor aute culpa irure.
-      </div>
     </div>
-</body>
-</html>
+  </main>
+  <div class="side">
+    <div class="side-content right">
+        0000
+      </div>
+  </div>
+{% endblock %}

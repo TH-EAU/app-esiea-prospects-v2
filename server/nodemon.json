@@ -1,1 +1,11 @@
-{}
+{
+  "watch": [
+    "server.js",
+    ".env"
+  ],
+  "ext": "js,json,env,njk,css",
+  "ignore": [
+    "node_modules/"
+  ],
+  "delay": 1
+}
