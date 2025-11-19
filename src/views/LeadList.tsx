@@ -142,6 +142,7 @@ const LeadList = () => {
                     <Breadcrumb.Separator />
                     <Breadcrumb.Item>
                         <Link to="/">{exhibitionId}</Link>
+                        {/* FIXME : fetch exhibition name */}
                     </Breadcrumb.Item>
                 </Breadcrumb.List>
             </Breadcrumb.Root>
