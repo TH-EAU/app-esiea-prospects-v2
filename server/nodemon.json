@@ -1,6 +1,6 @@
 {
   "watch": [
-    "server.js",
+    "app.js",
     ".env"
   ],
   "ext": "js,json,env,njk,css",
