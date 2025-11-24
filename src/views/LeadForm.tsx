@@ -1,21 +1,36 @@
-import { Button, Checkbox, Field, Group, Input, Portal, Select, Stack } from "@chakra-ui/react"
-import { Controller, useForm } from "react-hook-form"
-import { useNavigate, useParams } from "react-router"
+import { Button, Checkbox, Field, Group, Input, Portal, Select, Stack } from "@chakra-ui/react";
+import { Controller, useForm } from "react-hook-form";
+import { useNavigate, useParams } from "react-router";
 
-import { useToastContext } from "@/contexts/ToastContext"
-import { useCreateLead } from "@/hooks/lead.mutations"
-import { ExpertTrack, type Lead, Program, ProgramCampusMap, ProgramYearMap, StudyLevel, Year } from "@/models/Lead"
-import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection"
-
+import { useToastContext } from "@/contexts/ToastContext";
+import { useCreateLead } from "@/hooks/lead.mutations";
+import {
+  ExpertTrack,
+  type Lead,
+  Program,
+  ProgramCampusMap,
+  ProgramYearMap,
+  StudyLevel,
+  Year,
+} from "@/models/Lead";
+import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection";
 
 const LeadForm = () => {
-  const { register, watch, handleSubmit, control, formState: { errors, isSubmitting }, reset } = useForm<Lead>({
+  const {
+    register,
+    watch,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<Lead>({
     defaultValues: {
-      country: 'FRANCE'
-    }
-  })
+      country: "FRANCE",
+    },
+    mode: "onBlur", // validation quand on quitte le champ
+  });
 
-  const { createToast } = useToastContext()
+  const { createToast } = useToastContext();
 
   const { exhibitionId } = useParams();
   let navigate = useNavigate();
@@ -30,39 +45,35 @@ const LeadForm = () => {
   ].includes(studyLevel)
   */
   //FIXME : Business logic is scattered (3/3)
-  const program = watch("program")
-  const campusOptions = arrayToCollection(ProgramCampusMap[program as Program] || [])
-  const yearOptions = arrayToCollection(ProgramYearMap[program as Program] || [])
+  const program = watch("program");
+  const campusOptions = arrayToCollection(ProgramCampusMap[program as Program] || []);
+  const yearOptions = arrayToCollection(ProgramYearMap[program as Program] || []);
 
-  const year = watch("year")
-  const hasToChooseExpertTrack = !!program && !!year && year !== Year["1A"] && program === Program.expert
+  const year = watch("year");
+  const hasToChooseExpertTrack =
+    !!program && !!year && year !== Year["1A"] && program === Program.expert;
 
-  const hasToChooseInternational = !!program && !!year && program === Program.ingenieur && [
-    Year["1A"],
-    Year["2A"]
-  ].includes(year)
+  const hasToChooseInternational =
+    !!program && !!year && program === Program.ingenieur && [Year["1A"], Year["2A"]].includes(year);
 
-  const hasToChooseCfa = !!program && !!year && program === Program.ingenieur && [
-    Year["3A"],
-    Year["4A"],
-  ].includes(year)
+  const hasToChooseCfa =
+    !!program && !!year && program === Program.ingenieur && [Year["3A"], Year["4A"]].includes(year);
 
   const mutation = useCreateLead();
 
   const onSubmit = (data: Lead) => {
-    data.exhibitionId = exhibitionId || ""
+    data.exhibitionId = exhibitionId || "";
     mutation.mutate(data, {
       onSuccess: () => {
-        createToast("success", "success", "Le prospect à été créé avec succès !")
-        reset()
-        navigate(`/thanks/${exhibitionId}`)
+        createToast("success", "success", "Le prospect à été créé avec succès !");
+        reset();
+        navigate(`/thanks/${exhibitionId}`);
       },
       onError: (e: Error) => {
-        createToast("error", "error", e.message)
-      }
+        createToast("error", "error", e.message);
+      },
     });
   };
-
 
   return (
     <>
@@ -103,7 +114,9 @@ const LeadForm = () => {
               <Field.ErrorText>{errors.email?.message}</Field.ErrorText>
             </Field.Root>
             <Field.Root invalid={!!errors.phone}>
-              <Field.Label>Téléphone <Field.RequiredIndicator /></Field.Label>
+              <Field.Label>
+                Téléphone <Field.RequiredIndicator />
+              </Field.Label>
               <Input
                 type="tel"
                 placeholder="Ex: +33 6 12 34 56 78"
@@ -123,7 +136,9 @@ const LeadForm = () => {
           {/* Ville, CP et Pays */}
           <Group>
             <Field.Root invalid={!!errors.city}>
-              <Field.Label>Ville <Field.RequiredIndicator /></Field.Label>
+              <Field.Label>
+                Ville <Field.RequiredIndicator />
+              </Field.Label>
               <Input
                 type="text"
                 placeholder="Ex: Paris"
@@ -135,7 +150,9 @@ const LeadForm = () => {
               <Field.ErrorText>{errors.city?.message}</Field.ErrorText>
             </Field.Root>
             <Field.Root invalid={!!errors.postalCode}>
-              <Field.Label>Code postal <Field.RequiredIndicator /></Field.Label>
+              <Field.Label>
+                Code postal <Field.RequiredIndicator />
+              </Field.Label>
               <Input
                 type="text"
                 placeholder="Ex: 75001"
@@ -151,7 +168,9 @@ const LeadForm = () => {
             </Field.Root>
 
             <Field.Root invalid={!!errors.department}>
-              <Field.Label>Pays <Field.RequiredIndicator /></Field.Label>
+              <Field.Label>
+                Pays <Field.RequiredIndicator />
+              </Field.Label>
               <Input
                 type="text"
                 placeholder="Ex: France"
@@ -205,7 +224,7 @@ const LeadForm = () => {
               )}
             />
 
-{/* 
+            {/* 
 //TODO : muted but used in futur evolutions
             {(isHighSchool) && (
               <Controller
@@ -475,21 +494,16 @@ const LeadForm = () => {
             )}
           </Group>
 
-          <Button
-            type="submit"
-            loading={isSubmitting || mutation.isPending}
-            colorScheme="blue"
-          >
+          <Button type="submit" loading={isSubmitting || mutation.isPending} colorScheme="blue">
             Enregistrer
           </Button>
         </Stack>
-      </form >
+      </form>
     </>
-  )
+  );
+};
 
-}
-
-export default LeadForm
+export default LeadForm;
 
 const programOptions = enumToCollection(Program);
 const studyLevelOptions = enumToCollection(StudyLevel);
