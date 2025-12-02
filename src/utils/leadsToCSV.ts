@@ -49,6 +49,7 @@ const fieldMappings: FieldMapping[] = [
     { key: "formation_souhaitee", transform: defaultMapper },
     { key: "niveau_formation_souhaitee", transform: defaultMapper },
     { key: "alternance_souhaitee", transform: booleanToString },
+    { key: "filiere_souhaitee", transform: defaultMapper },
     { key: "international_souhaite", transform: booleanToString },
     { key: "exhibitionId", transform: defaultMapper },
 ];

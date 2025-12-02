@@ -35,10 +35,12 @@ export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties {
         formation_souhaitee: programToformation_souhaitee[lead.program],
         niveau_formation_souhaitee: lead.year?.replace("A", "e") ?? "1e", //1A => 1e
         filiere_souhaitee: computeFiliere(lead.program, lead.year, lead.expertTrack),
+        
         //Precision Bac général
         alternance_souhaitee:
             lead.isCfa || computeAlternance(lead.program, lead.year) ? "oui" : "non",
         international_souhaite: lead.isInternational ? "oui" : "non",
+
         //workflow
         type_origine: "externes",
     };
