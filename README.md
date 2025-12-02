@@ -50,13 +50,15 @@ pnpm install
 
 ```bash
 cp .env.example .env.local
-cp .server/env.example .server/.env.local
+cp ./server/env.example ./server/.env.local
+cp ./hubspot-mock/env.example ./hubspot-mock/.env.local
 ```
+
 The env variable must respect those constraints : 
 
 - `VITE_UUID_NAMESPACE` and  `UUID_NAMESPACE` must be the same.
 - `HUBSPOT_BASE_URL` redirect to the mock url (see below)
-- `HUBSPOT_ACCESS_TOKEN` must be the hubspot secret token (ask your admin) or the token from the mock in server.js
+- `HUBSPOT_ACCESS_TOKEN` must be the hubspot secret token (ask your admin) or the token from the mock named `FAKE_ACCESS_TOKEN`(typicaly a uid).
 - `HUBSPOT_CLIENT_SECRET` is only required in production
 
 ## Admin project
@@ -80,7 +82,7 @@ pnpm dev
 
 And **the mock server** should be run too unless you run using the production tokens and send data to the real production (you punk !).
 
-It is available on [this link](https://gitlab.esiea.fr/quentin.vanbutsele/hubspot-mock) and expose to <localhost:4000>
+It  will expose to <localhost:4000> a miror of the hubspot endpoints. Moreover, its feature chaos mode to tests with aleas. See [the readme](./hubspot-mock/MOCK_CONTROL_README.md).
 
 ```bash
 cd ./hubspot-mock

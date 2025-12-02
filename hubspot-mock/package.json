@@ -1,0 +1,26 @@
+{
+  "name": "app-prospect-mock",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "start:chaos": "node server.js --chaos",
+    "start:chaos:heavy": "cross-env CHAOS=1 CHAOS_MAX_LATENCY=1200 CHAOS_P500=0.2 CHAOS_P401=0.1 node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.15.0",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "morgan": "^1.10.1",
+    "nanoid": "^5.1.5"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3"
+  }
+}
