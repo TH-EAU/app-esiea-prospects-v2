@@ -17,6 +17,7 @@ dist-ssr
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/tasks.json
 !.vscode/settings.json
 .idea
 .DS_Store
@@ -30,9 +31,9 @@ artifacts/*
 !artifacts/.gitkeep
 !artifacts/badges/.gitkeep
 reports/*
+playwright-report/
 dev-dist/
 dist/
-
 
 #env
 .env

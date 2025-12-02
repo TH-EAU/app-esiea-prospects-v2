@@ -1,0 +1,61 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Frontend",
+      "type": "shell",
+      "icon": { "id": "home", "color": "terminal.ansiBlue" },
+      "isBackground": true,
+      "options": {
+        "cwd": "${workspaceFolder:app-prospects-v2}"
+      },
+      "runOptions": { "runOn": "folderOpen" },
+      "command": "pnpm dev",
+      "presentation": {
+        "echo": false,
+        "focus": true,
+        "panel": "shared",
+        "group": "Fullstack"
+      }
+    },
+    {
+      "label": "Backend",
+      "type": "shell",
+      "icon": { "id": "gear", "color": "terminal.ansiRed" },
+      "isBackground": true,
+      "options": {
+        "cwd": "${workspaceFolder:app-prospects-v2}/server"
+      },
+      "runOptions": { "runOn": "folderOpen" },
+      "command": "pnpm dev",
+      "presentation": {
+        "echo": false,
+        "focus": true,
+        "panel": "shared",
+        "group": "Fullstack"
+      }
+    },
+    {
+      "label": "Mock",
+      "type": "shell",
+      "icon": { "id": "cloud", "color": "terminal.ansiGreen" },
+      "isBackground": true,
+      "options": {
+        "cwd": "${workspaceFolder:app-prospects-v2}/hubspot-mock"
+      },
+      "runOptions": { "runOn": "folderOpen" },
+      "command": "pnpm start",
+      "presentation": {
+        "echo": false,
+        "focus": true,
+        "panel": "shared",
+        "group": "Fullstack"
+      }
+    },
+    {
+      "label": "Open",
+      "dependsOn": ["Frontend", "Backend", "Mock"],
+      "runOptions": { "runOn": "folderOpen" }
+    }
+  ]
+}
