@@ -6,6 +6,7 @@ const ROOT = process.cwd();
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 30_000,
+  fullyParallel: true,
   reporter: [["junit", { outputFile: path.join(ROOT, "artifacts", "results.xml") }]],
   use: {
     baseURL: "http://localhost:5173",
@@ -57,6 +58,15 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+    },
+    /* Test against mobile viewports. */
+    {
+      name: "Mobile Chrome",
+      use: { ...devices["Pixel 5"] },
+    },
+    {
+      name: "Tablet Chrome",
+      use: { ...devices["Galaxy Tab S4"] },
     },
   ],
 });
