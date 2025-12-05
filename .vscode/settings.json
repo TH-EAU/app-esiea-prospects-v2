@@ -1,7 +1,4 @@
 {
-    "liveServer.settings.mount": [
-        ["/", "/dist"]
-    ],
     "editor.tabSize": 2,
     "editor.insertSpaces": true,
 }

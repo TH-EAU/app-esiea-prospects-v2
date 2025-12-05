@@ -1,10 +1,10 @@
 // mock-server/server.js
 import "dotenv/config";
 import express, { json } from "express";
-import cors from "cors";
 import { createHash, randomUUID } from "crypto";
 import { readFileSync, writeFileSync } from "fs";
 import path, { join } from "path";
+import cors from "cors";
 import morgan from "morgan";
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
@@ -334,7 +334,11 @@ app.post("/__mock-control/reset", (req, res) => {
   });
 });
 
-// start
+app.get("/health", (req, res) => {
+ res.json({ ok: true, exhibitions: exhibitions.length });
+});
+
+// starts
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`\n📡 Mock HubSpot API on http://localhost:${PORT}`);

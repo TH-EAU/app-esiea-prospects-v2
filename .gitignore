@@ -32,6 +32,7 @@ artifacts/*
 !artifacts/badges/.gitkeep
 reports/*
 playwright-report/
+test-results/
 dev-dist/
 dist/
 

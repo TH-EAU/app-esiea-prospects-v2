@@ -6,6 +6,7 @@
   "packageManager": "pnpm@10.22.0",
   "scripts": {
     "dev": "vite --mode dev",
+    "dev:e2e": "vite --mode e2e --host 0.0.0.0 --port 5173 --strictPort",
     "build": "tsc -b && vite build --mode production",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "lint:json": "eslint . --ext .ts,.tsx -f json -o ./artifacts/eslint-report.json || node -e \"process.exit(0)\"",
@@ -14,12 +15,16 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:cov": "vitest run --coverage"
+    "test:cov": "vitest run --coverage",
+    "e2e": "playwright test --reporter=junit",
+    "e2e:ui": "playwright test --ui",
+    "e2e:ci": "pnpm exec playwright test --reporter=junit --reporter=list"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.25.0",
     "@hookform/resolvers": "^5.2.1",
     "@tanstack/react-query": "^5.85.5",
+    "app-prospect-mock": "workspace:*",
     "axios": "^1.11.0",
     "dotenv": "^17.2.1",
     "export-to-csv": "^1.4.0",
@@ -29,6 +34,7 @@
     "react-hook-form": "^7.62.0",
     "react-icons": "^5.5.0",
     "react-router": "^7.8.2",
+    "server": "workspace:*",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
@@ -57,7 +63,6 @@
     "globals": "^16.3.0",
     "jsdom": "^26.1.0",
     "msw": "^2.10.5",
-    "playwright": "^1.57.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "typescript": "~5.8.3",

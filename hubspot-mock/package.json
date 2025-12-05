@@ -6,17 +6,15 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "start:e2e":"node server.js -r dotenv/config -dotenv_config_path=.env.e2e",
     "start:chaos": "node server.js --chaos",
     "start:chaos:heavy": "cross-env CHAOS=1 CHAOS_MAX_LATENCY=1200 CHAOS_P500=0.2 CHAOS_P401=0.1 node server.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.15.0",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",
-    "express": "^5.1.0",
+    "express": "^5.2.1",
     "morgan": "^1.10.1",
     "nanoid": "^5.1.5"
   },

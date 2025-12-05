@@ -40,7 +40,7 @@ const ExhibitionCard = ({ exhibition }: { exhibition: Exhibition }) => {
 
   return (
     <Link to={`/prospects/${exhibition.id}`}>
-      <Box key={exhibition.id} p={3} borderWidth="1px" borderRadius="md">
+      <Box key={exhibition.id} p={3} borderWidth="1px" borderRadius="md" data-testid="exhibition-item">
         <Stack direction="row"  justify="space-between" align="center" flexBasis="2">
           <Box>
             <Text fontWeight="semibold">{exhibition.name}</Text>

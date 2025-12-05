@@ -114,25 +114,34 @@ e2e-offline:
       when: on_success 
     - when: never
   image:
-    name: mcr.microsoft.com/playwright:v1.47.0-jammy
+    name: mcr.microsoft.com/playwright:v1.57.0-noble
     # pull_policy: if-not-present
   before_script:
-    # 1) installer pnpm
     - npm i -g pnpm@10.15.0
     - pnpm -v
-    # 2) deps projet (pour @playwright/test, etc.)
-    - pnpm i --frozen-lockfile
-    # 3) servir l’artifact dist/ (pas besoin de Vite ici)
-    - npx --yes http-server dist -p 4173 -s & npx --yes wait-on http://127.0.0.1:4173
-    #- pnpm exec playwright install --with-deps
+    - pnpm install --frozen-lockfile
+    - node scripts/setup-env-e2e.js
+    - pnpm exec playwright install
   script:
-    - set +e
-    - pnpm exec playwright test
-    - echo $? > artifacts/offline.exit
-    - exit $(cat artifacts/offline.exit)
+    - |
+      set +e
+      ./node_modules/.bin/playwright test
+      TEST_EXIT=$?                           
+      echo "Exit code = $TEST_EXIT"
+      echo $TEST_EXIT > artifacts/offline.exit
+      exit $TEST_EXIT    
+  after_script:
+    - echo "After tests:"
+    - ls -R artifacts                      
   artifacts:
     when: always
-    paths: [playwright-report, artifacts/offline.exit]
+    paths:
+    - playwright-report
+    - artifacts/offline.exit
+    - artifacts/results.xml
+    - test-results
+    reports:
+      junit: artifacts/results.xml
     expire_in: 1 month
 
 #TODO : add stress tests ? Or performance ? (Lighthouse CI ?) maybe overkill ?
@@ -253,7 +262,7 @@ secrets:
     entrypoint: ['']
   before_script: '' #neutralize default
   script:
-    - gitleaks detect --no-banner --redact --report-format json --report-path artifacts/gitleaks.json --source .
+    - gitleaks detect branch=$CI_COMMIT_BRANCH --no-banner --redact --report-format json --report-path artifacts/gitleaks.json --source .
   artifacts:
     when: always
     paths: [artifacts/gitleaks.json]
