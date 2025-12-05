@@ -77,7 +77,9 @@ const LeadForm = () => {
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" method="post" noValidate>
+        {/* Champs cachés pour désactiver l'autocomplétion du navigateur */}
+        <input type="password" style={{ display: 'none' }} tabIndex={-1} aria-hidden="true" />
         <Stack gap={6} align="stretch">
           {/* Nom, Prénon */}
           <Group>
@@ -85,14 +87,26 @@ const LeadForm = () => {
               <Field.Label>
                 Nom <Field.RequiredIndicator />
               </Field.Label>
-              <Input {...register("lastName", { required: "Nom obligatoire" })} />
+              <Input 
+                {...register("lastName", { required: "Nom obligatoire" })} 
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck="false"
+              />
               <Field.ErrorText>{errors.lastName?.message}</Field.ErrorText>
             </Field.Root>
             <Field.Root invalid={!!errors.firstName}>
               <Field.Label>
                 Prénom <Field.RequiredIndicator />
               </Field.Label>
-              <Input {...register("firstName", { required: "Prénom obligatoire" })} />
+              <Input 
+                {...register("firstName", { required: "Prénom obligatoire" })} 
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck="false"
+              />
               <Field.ErrorText>{errors.firstName?.message}</Field.ErrorText>
             </Field.Root>
           </Group>
@@ -110,6 +124,8 @@ const LeadForm = () => {
                     message: "Email invalide",
                   },
                 })}
+                autoComplete="off"
+                spellCheck="false"
               />
               <Field.ErrorText>{errors.email?.message}</Field.ErrorText>
             </Field.Root>
@@ -128,6 +144,7 @@ const LeadForm = () => {
                     message: "Numéro de téléphone invalide",
                   },
                 })}
+                autoComplete="off"
               />
               <Field.ErrorText>{errors.phone?.message}</Field.ErrorText>
             </Field.Root>
@@ -146,6 +163,9 @@ const LeadForm = () => {
                   required: "Ville obligatoire",
                   maxLength: { value: 100, message: "Nom de ville trop long" },
                 })}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck="false"
               />
               <Field.ErrorText>{errors.city?.message}</Field.ErrorText>
             </Field.Root>
@@ -163,6 +183,7 @@ const LeadForm = () => {
                     message: "Code postal invalide",
                   },
                 })}
+                autoComplete="off"
               />
               <Field.ErrorText>{errors.postalCode?.message}</Field.ErrorText>
             </Field.Root>
@@ -177,6 +198,8 @@ const LeadForm = () => {
                 {...register("country", {
                   required: "Pays obligatoire",
                 })}
+                autoComplete="off"
+                autoCapitalize="none"
               />
               <Field.ErrorText>{errors.country?.message}</Field.ErrorText>
             </Field.Root>
