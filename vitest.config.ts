@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
   test: {
+    exclude: ['node_modules', 'dist', 'artifacts',"**/e2e/**"],
     environment: 'jsdom',
     globals: true,
     css: true,

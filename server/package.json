@@ -5,7 +5,8 @@
   "type": "module",
   "node": ">=18",
   "scripts": {
-    "start": "node -r  dotenv/config ./bin/www dotenv_config_path=.env.production",
+    "start": "node -r dotenv/config ./bin/www dotenv_config_path=.env.production",
+    "start:e2e": "node -r dotenv/config ./bin/www dotenv_config_path=.env.e2e",
     "dev": "nodemon --config nodemon.json node -r  dotenv/config ./bin/www dotenv_config_path=.env.local"
   },
   "dependencies": {

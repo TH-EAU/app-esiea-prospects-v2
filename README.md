@@ -18,6 +18,8 @@ This technology choice enable platform agnostic execution on android tablet, iPa
 
 But the PWA technology come with a high cost concerning assets caching management, cache invalidation and app reloading. (see [MR23](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/merge_requests/23))
 
+This mono-repository contains the PWA in `src`, the proxy server in `server` and the Hubspot mock in `hubspot-mock`.
+
 App is available at <https://prospect.esiea.fr/>.
 
 ## Dev Requirement
@@ -27,7 +29,7 @@ App is available at <https://prospect.esiea.fr/>.
 
 Recommended VSCode Extension are present in `.vscode/extensions.json` and should be automatically installed.
 
-A simple Mock Server is available on [this link](https://gitlab.esiea.fr/quentin.vanbutsele/hubspot-mock)
+A set of VSCode Tasks are also defined in `.vscode/tasks.json`. It Triggers the automatic launch of the packages installation, then launches the 3 Apps for fast development.
 
 ## Setting up the project
 
@@ -38,11 +40,9 @@ git clone <repository-url>
 cd <repository-directory>
 ```
 
-2. Install dependencies
+2. Install dependencies (pnpm lockfile handle automatically the 3 packages)
 
 ```bash
-pnpm install
-cd ./server
 pnpm install
 ```
 

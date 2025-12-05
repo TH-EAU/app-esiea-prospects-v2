@@ -2,8 +2,29 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Setup",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-Command",
+        "if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) { npm i -g pnpm }; pnpm install --frozen-lockfile"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder:app-prospects-v2}"
+      },
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": {
+        "close": true,
+        "echo": true,
+        "panel": "shared",
+        "group": "Startup"
+      }
+    },
+
+    {
       "label": "Frontend",
       "type": "shell",
+      "dependsOn": ["Setup"],
       "icon": { "id": "home", "color": "terminal.ansiBlue" },
       "isBackground": true,
       "options": {
@@ -18,9 +39,11 @@
         "group": "Fullstack"
       }
     },
+
     {
       "label": "Backend",
       "type": "shell",
+      "dependsOn": ["Setup"],
       "icon": { "id": "gear", "color": "terminal.ansiRed" },
       "isBackground": true,
       "options": {
@@ -35,9 +58,11 @@
         "group": "Fullstack"
       }
     },
+
     {
       "label": "Mock",
       "type": "shell",
+      "dependsOn": ["Setup"],
       "icon": { "id": "cloud", "color": "terminal.ansiGreen" },
       "isBackground": true,
       "options": {
@@ -52,6 +77,7 @@
         "group": "Fullstack"
       }
     },
+
     {
       "label": "Open",
       "dependsOn": ["Frontend", "Backend", "Mock"],

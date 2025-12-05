@@ -1,0 +1,42 @@
+[
+  {
+    "id": "expo-paris-2025",
+    "status": "synced",
+    "createdAt": 1731782400000,
+    "updatedAt": 1731868800000,
+    "name": "Salon Étudiant Paris",
+    "date": "2025-09-15T08:00:00Z",
+    "active": true,
+    "remoteId": "srv-1"
+  },
+  {
+    "id": "expo-laval-2025",
+    "status": "synced",
+    "createdAt": 1731696000000,
+    "updatedAt": 1731854400000,
+    "name": "Salon Étudiant Laval",
+    "date": "2025-10-02T08:00:00Z",
+    "active": true,
+    "remoteId": "srv-2"
+  },
+  {
+    "id": "expo-agen-2025",
+    "status": "synced",
+    "createdAt": 1731696000000,
+    "updatedAt": 1731854400000,
+    "name": "Salon Étudiant Agen",
+    "date": "2025-10-02T08:00:00Z",
+    "active": true,
+    "remoteId": "srv-3"
+  },
+  {
+    "id": "salon-bordeaux-2025",
+    "status": "synced",
+    "createdAt": 1731696000000,
+    "updatedAt": 1731854400000,
+    "name": "Salon l'Étudiant Bordeaux",
+    "date": "2025-10-02T08:00:00Z",
+    "active": false,
+    "remoteId": "srv-4"
+  }
+]
