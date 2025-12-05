@@ -31,7 +31,7 @@ export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties {
 
         //formation infos
         niveau_etude: studyLevelToniveau_etude[lead.studyLevel],
-        campus: lead.campus ?? "paris",
+        campus: (lead.campus ?? "paris").toLowerCase(),
         formation_souhaitee: programToformation_souhaitee[lead.program],
         niveau_formation_souhaitee: lead.year?.replace("A", "e") ?? "1e", //1A => 1e
         filiere_souhaitee: computeFiliere(lead.program, lead.year, lead.expertTrack),

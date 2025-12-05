@@ -47,34 +47,34 @@ export type Lead = {
 };
 
 export enum StudyLevel {
-  troisieme = "troisieme",
-  seconde = "seconde",
-  premiere = "premiere",
-  terminale = "terminale",
-  bac1 = "bac+1",
-  bac2 = "bac+2",
-  bac3 = "bac+3",
-  bac4 = "bac+4 et plus",
-  autre = "autre",
+  troisieme = "Troisième",
+  seconde = "Seconde",
+  premiere = "Première",
+  terminale = "Terminale",
+  bac1 = "Bac+1",
+  bac2 = "Bac+2",
+  bac3 = "Bac+3",
+  bac4 = "Bac+4 et plus",
+  autre = "Autre",
 }
 
 export enum Program {
-  ingenieur = "ingenieur",
-  bachelor = "bachelor",
-  expert = "expert",
-  badge = "badge",
-  "ms-sis" = "ms-sis",
+  ingenieur = "Ingenieur",
+  bachelor = "Bachelor CTI",
+  expert = "Expert",
+  badge = "Badge",
+  "ms-sis" = "MS-SIS",
 }
 
 export enum Campus {
-  paris = "paris",
-  laval = "laval",
-  agen = "agen",
+  paris = "Paris",
+  laval = "Laval",
+  agen = "Agen",
 }
 
 export enum ExpertTrack {
-  LIA = "LIA",
-  CSI = "CSI",
+  LIA = "Logiciel et Intelligence Artificielle",
+  CSI = "Cyber-Sécurité et Infrastructure",
 }
 
 export enum Year {
