@@ -323,7 +323,7 @@ const LeadForm = () => {
                     onBlur={field.onBlur}
                   >
                     <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
-                    <Select.Label>Programme</Select.Label>
+                    <Select.Label>Programme souhaité</Select.Label>
                     <Select.Control>
                       <Select.Trigger>
                         <Select.ValueText placeholder="Sélectionnez un Programme" />
@@ -436,7 +436,7 @@ const LeadForm = () => {
               <Controller
                 name="expertTrack"
                 control={control}
-                rules={{ required: "Option obligatoire" }}
+                rules={{ required: "Filière obligatoire" }}
                 render={({ field, fieldState }) => (
                   <Field.Root invalid={!!fieldState.error}>
                     <Select.Root
@@ -446,7 +446,7 @@ const LeadForm = () => {
                       onBlur={field.onBlur}
                     >
                       <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
-                      <Select.Label>Option</Select.Label>
+                      <Select.Label>Filière</Select.Label>
                       <Select.Control>
                         <Select.Trigger>
                           <Select.ValueText placeholder="Sélectionnez une option" />
@@ -509,7 +509,7 @@ const LeadForm = () => {
                     >
                       <Checkbox.HiddenInput />
                       <Checkbox.Control />
-                      <Checkbox.Label>Parcours CFA</Checkbox.Label>
+                      <Checkbox.Label>Parcours Alternance</Checkbox.Label>
                     </Checkbox.Root>
                   </Field.Root>
                 )}

@@ -99,9 +99,7 @@ test:
 # ############################
 e2e-offline:
   stage: test
-  needs:
-    - job: app-build
-      artifacts: true
+  needs: []
   # Run on change in e2e tests and source
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH)'
