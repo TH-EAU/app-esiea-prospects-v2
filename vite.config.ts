@@ -58,7 +58,8 @@ export default defineConfig({
                 importScripts: [
                     //"sw-reset-cache.js",
                 ],
-                  globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+                globDirectory:"dist",
+                globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
                 clientsClaim: true,
                 skipWaiting: true,
                 navigateFallback: "/app/index.html",

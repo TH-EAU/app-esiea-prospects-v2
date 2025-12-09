@@ -7,7 +7,7 @@
  *   await mockControl.reset();
  */
 
-export class MockControl {
+export default class MockControl {
   private baseUrl:string;
   constructor(baseUrl = 'http://localhost:4000') {
     this.baseUrl = baseUrl;
@@ -83,5 +83,3 @@ export class MockControl {
     return response.json();
   }
 }
-
-export default MockControl;

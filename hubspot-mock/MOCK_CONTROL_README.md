@@ -39,6 +39,7 @@ GET /__mock-control/status
 ```
 
 #### 2. Activer un mode d'erreur
+
 ```bash
 POST /__mock-control/error/enable
 Content-Type: application/json
@@ -190,28 +191,44 @@ curl -X POST http://localhost:4000/__mock-control/reset
 curl http://localhost:4000/__mock-control/status | jq
 ```
 
-## ✨ Avantages
+Ou via PowerShell:  
 
-- ✅ Pas besoin de modifier le mock entre les tests
-- ✅ Erreurs générées selon la spec HubSpot
-- ✅ `correlationId` unique par erreur (pour les logs)
-- ✅ Support des codes d'erreur personnalisés
-- ✅ Propriété causant l'erreur identifiée
-- ✅ Compatible avec le mode CHAOS existant
-- ✅ Test local complet sans dépendre d'une vraie API
+```powershell
+# Activer erreur
+WebRequest -Uri http://localhost:4000/__mock-control/error/enable `
+  -Method POST `
+  -ContentType "application/json" `
+  -Body '{
+    "type": "validation",
+    "code": "INVALID_INTEGER",
+    "message": "discount was not a valid number",
+    "propertyName": "discount"
+  }'
+# Désactiver
+WebRequest -Uri http://localhost:4000/__mock-control/error/disable -Method POST
+
+# Réinitialiser
+WebRequest -Uri http://localhost:4000/__mock-control/reset -Method POST
+
+# Vérifier le statut
+WebRequest -Uri http://localhost:4000/__mock-control/status | ConvertFrom-Json
+```
 
 ## 🐛 Troubleshooting
 
 ### Le mock ne démarre pas
+
 ```bash
 node server.js
 # Vérifier le port 4000 est libre
 ```
 
 ### Error: Cannot POST /__mock-control/error/enable
+
 - Vérifier que le mock tourne sur `http://localhost:4000`
 - Vérifier les headers `Content-Type: application/json`
 
 ### Les erreurs ne sont pas appliquées
+
 - Vérifier le statut: `curl http://localhost:4000/__mock-control/status`
 - Vérifier que le `type` est valide: `validation`, `unauthorized`, ou `server_error`
