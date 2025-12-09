@@ -560,7 +560,7 @@ deploy:prod:
     
     # Nettoyer UNIQUEMENT le volume front-dist (assets)
     - echo "Refreshing static assets volume..."
-    - docker volume rm app-prospects-v2_front-dist 2>/dev/null || echo "Volume front-dist not found or already removed"
+    - docker volume rm app-esiea-prospects-v2_front-dist 2>/dev/null || echo "Volume front-dist not found or already removed"
 
     # Redémarrage complet des conteneurs
     - echo "Restarting services..."
