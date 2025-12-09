@@ -4,6 +4,7 @@
         "dbaeumer.vscode-eslint",
         "ritwickdey.LiveServer",
         "Gruntfuggly.todo-tree",
-        "bierner.markdown-mermaid"
+        "bierner.markdown-mermaid",
+        "humao.rest-client"
     ]
 }

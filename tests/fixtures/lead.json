@@ -1,0 +1,21 @@
+{
+  "id": 1,
+  "type": "lead",
+  "exhibitionId": "srv-1",
+  "uuid": "51bb35a0-31ab-45be-a036-79cd3c4aa59c",
+  "firstName": "Bruce",
+  "lastName": "Wayne",
+  "email": "b.w@gotham.fr",
+  "phone": "0606060606",
+  "city": "Paris",
+  "postalCode": "75001",
+  "country": "FRANCE",
+  "studyLevel": "Première",
+  "campus": "Paris",
+  "program": "Ingenieur",
+  "year": "2A",
+  "isInternational": false,
+  "status": "pending",
+  "createdAt": 1731782400000,
+  "updatedAt": 1731868800000
+}

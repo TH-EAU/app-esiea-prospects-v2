@@ -1,0 +1,9 @@
+POST http://localhost:4000/__mock-control/error/enable
+Content-Type: application/json
+
+{
+  "type": "validation",
+  "code": "INVALID_EMAIL",
+  "message": "Invalid email format",
+  "propertyName": "email"
+}

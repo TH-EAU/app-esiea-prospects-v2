@@ -2,7 +2,6 @@ import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 
-
 function generateEnv(example, out, replacements = {}) {
   let content = fs.readFileSync(example, "utf-8");
   for (const [key, value] of Object.entries(replacements)) {
@@ -41,3 +40,5 @@ generateEnv("server/.env.example", "server/.env.e2e", {
 generateEnv(".env.example", ".env.e2e", {
   VITE_UUID_NAMESPACE: `"${fake_namespace}"`,
 });
+
+console.log("[E2E] .e2e.env files generated");

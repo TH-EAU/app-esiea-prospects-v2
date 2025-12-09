@@ -1,7 +1,8 @@
 {
   "watch": [
     "app.js",
-    ".env"
+    ".env",
+    "routes/"
   ],
   "ext": "js,json,env,njk,css",
   "ignore": [

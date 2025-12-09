@@ -186,7 +186,7 @@ function toHubspotEvent(e) {
 }
 
 // GET all exhibitions (HubSpot format)
-app.get("/marketing/v3/marketing-events", (req, res) => {
+app.get("/marketing/v3/marketing-events",errorControlMiddleware, (req, res) => {
   const payload = {
     paging: { next: { after: "", link: null } },
     results: exhibitions.map(toHubspotEvent),
