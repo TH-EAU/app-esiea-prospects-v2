@@ -19,6 +19,10 @@ COPY server/ ./
 
 RUN corepack enable && corepack prepare pnpm@latest-8 --activate
 RUN pnpm install --verbose --prod
+
+# Créer le répertoire logs avec les bonnes permissions avant de passer à l'utilisateur node
+RUN mkdir -p ./logs && chown -R node:node ./logs && chmod 755 ./logs
+
 USER node
 EXPOSE 3000
 CMD ["node", "./bin/www"]

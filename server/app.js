@@ -1,10 +1,12 @@
+// Import logger FIRST to intercept all console.log calls
+import { httpLogger, logStartup } from "./logger.js";
+
 import "dotenv/config";
 import createError from "http-errors";
 import express from "express";
 import nunjucks from "nunjucks";
 import path from "path";
 
-import logger from "morgan";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -13,10 +15,12 @@ import nocache from "nocache";
 import indexRouter from "./routes/index.js";
 import apiRouter from "./routes/api.js";
 import { fileURLToPath } from "url";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 'loopback') 
 
 nunjucks.configure("views", {
   autoescape: true,
@@ -27,7 +31,11 @@ nunjucks.configure("views", {
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "html");
 
-app.use(logger("dev")); //only in dev
+// Log application startup
+logStartup();
+
+// Use persistent file logger instead of dev logger
+app.use(httpLogger);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

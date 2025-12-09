@@ -1,0 +1,41 @@
+# docker-compose.logs.yml - Services de nettoyage et rotation des logs
+# Utilisation: docker compose -f docker-compose.yml -f docker-compose.logs.yml up -d
+
+services:
+  # Nettoyage automatique des logs (cron-like)
+  logs-cleaner:
+    image: mcr.microsoft.com/cron:latest
+    container_name: app-prospects-logs-cleaner
+    volumes:
+      - app-logs:/app-logs:rw
+      - nginx-logs:/nginx-logs:rw
+      - ./scripts/cleanup-logs.sh:/cleanup.sh:ro
+    environment:
+      - LOG_RETENTION_DAYS=30  # Garder 30 jours de logs
+    # Exécuter chaque jour à 3h du matin
+    entrypoint: |
+      sh -c 'while true; do
+        echo "[$(date)] Running log cleanup...";
+        /bin/sh /cleanup.sh;
+        sleep 86400;
+      done'
+    restart: unless-stopped
+
+  # Optionnel: Stack de monitoring simple avec Portainer
+  # Pour voir les logs via interface web
+  # portainer:
+  #   image: portainer/portainer-ce:latest
+  #   container_name: app-prospects-portainer
+  #   ports:
+  #     - "9000:9000"
+  #     - "8000:8000"
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - portainer_data:/data
+  #   environment:
+  #     - TZ=Europe/Paris
+  #   restart: unless-stopped
+  #   # À activer seulement si vous voulez l'interface web
+
+# volumes:
+#   portainer_data:
