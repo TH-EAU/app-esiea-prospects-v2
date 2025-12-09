@@ -553,18 +553,21 @@ deploy:prod:
     - echo "Pulling latest images from registry..."
     - docker compose -f docker-compose.yml pull
 
-    # Rafraîchir les assets statiques montés sur un volume
+    # IMPORTANT: Ne pas utiliser 'docker compose down -v' car cela supprime TOUS les volumes
+    # y compris les logs! On arrête les conteneurs sans supprimer les volumes persistants
+    - echo "Stopping containers (without removing volumes)..."
+    - docker compose -f docker-compose.yml down
+    
+    # Nettoyer UNIQUEMENT le volume front-dist (assets)
     - echo "Refreshing static assets volume..."
-    - docker compose -f docker-compose.yml down -v || true
-    # - docker compose ls
-    # - docker compose stop app || true
-    # - docker compose stop nginx || true
-    # - docker compose rm -f app || true
-    # - docker volume rm app-esiea-prospects-v2_front-dist || true
+    - docker volume rm app-prospects-v2_front-dist 2>/dev/null || echo "Volume front-dist not found or already removed"
 
     # Redémarrage complet des conteneurs
     - echo "Restarting services..."
     - docker compose -f docker-compose.yml up -d
+
+    # Vérifier que les volumes persistants existent encore
+    - docker volume ls --filter name=app-logs --filter name=nginx-logs
 
     # Nettoyage des anciennes images
     - docker image prune -f

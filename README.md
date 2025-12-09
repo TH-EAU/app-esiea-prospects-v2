@@ -2,14 +2,13 @@
 
 ## Statuts CI/CD
 
--   **Test** : [![coverage report](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/coverage.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
--   **QA** : [![typecheck](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/typecheck.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![bundle](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/bundle.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![a11y](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/a11y.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
--   **Lint** : [![eslint](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/eslint.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
--   **Sec** : [![gitleaks](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/gitleaks.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![osv](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/osv.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
--   **E2E** : [![offline](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/e2e.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
--   **Build** : [![Build](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
-    [![Latest Release](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases)
-
+- **Test** : [![coverage report](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/coverage.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
+- **QA** : [![typecheck](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/typecheck.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![bundle](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/bundle.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![a11y](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/a11y.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
+- **Lint** : [![eslint](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/eslint.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
+- **Sec** : [![gitleaks](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/gitleaks.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![osv](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/osv.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
+- **E2E** : [![offline](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/e2e.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
+- **Build** : [![Build](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
+  [![Latest Release](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases)
 ## App description
 
 This project for the [ESIEA](https://www.esiea.fr) school, aimed at providing marketing team a simple [PWA](https://developer.mozilla.org/fr/docs/Web/Progressive_web_apps) app using [React](https://fr.react.dev) with [VitePWA](https://vite-pwa-org.netlify.app) to collect prospects info during events (fairs, open days, etc.). The app communicates with [HubSpot](https://www.hubspot.fr) CRM API through a proxy server to store the collected data.
@@ -21,6 +20,16 @@ But the PWA technology come with a high cost concerning assets caching managemen
 This mono-repository contains the PWA in `src`, the proxy server in `server` and the Hubspot mock in `hubspot-mock`.
 
 App is available at <https://prospect.esiea.fr/>.
+
+```mermaid
+    graph LR
+        a[PWA]-->b
+        subgraph vm [VM with containers]
+            b[NGinx]-->c[Node]
+        end
+        c-->d[Hubspot CRM]
+
+```
 
 ## Dev Requirement
 
@@ -54,9 +63,9 @@ cp ./server/env.example ./server/.env.local
 cp ./hubspot-mock/env.example ./hubspot-mock/.env.local
 ```
 
-The env variable must respect those constraints : 
+The env variable must respect those constraints :
 
-- `VITE_UUID_NAMESPACE` and  `UUID_NAMESPACE` must be the same.
+- `VITE_UUID_NAMESPACE` and `UUID_NAMESPACE` must be the same.
 - `HUBSPOT_BASE_URL` redirect to the mock url (see below)
 - `HUBSPOT_ACCESS_TOKEN` must be the hubspot secret token (ask your admin) or the token from the mock named `FAKE_ACCESS_TOKEN`(typicaly a uid).
 - `HUBSPOT_CLIENT_SECRET` is only required in production
@@ -103,12 +112,15 @@ cp .server/env.local .server/.env.dev.local
 Change the variable `VITE_HUBSPOT_PROXY_BASE_URL` in the `.env.local` at the root to <localhost:8083>. Then you can run :
 
 ```bash
+#up
 docker-compose -f docker-compose.dev.yml up --build
-docker-compose -f docker-compose.dev.yml down -v
+#down
+docker-compose -f docker-compose.dev.yml down
+docker volume rm app-prospects-v2_front-dist
 ```
 
 Then reach <http://localhost:8083> and enjoy 🙂.
-Note : the volume with the assets is shared (and regenerated each build) so the `-v` argument is required to teardown the volume. (It should be improved)
+Note : the volume with the assets `app-prospects-v2_front-dist` is shared (and regenerated each build) so the `volume rm` command is required to teardown the volume. (It should be improved)
 
 ### Quality
 
@@ -143,14 +155,14 @@ Docker deploy the app on VM `vance` accessible with public url <https://prospect
 
 ### CI scenarios
 
-| Scenario                                      | Condition (`rules`)                                                 | Executed jobs (logical order)                                                                                                              |
-| --------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **MR → main**                                 | `CI_PIPELINE_SOURCE="merge_request_event"`                          | `test`, `lint`, `typecheck`, `secrets`, _(optional if changes)_ `a11y`, `e2e-offline`, `osv`, **`app-build`**                               |
-| **Push on main** (post-merge)                 | `CI_PIPELINE_SOURCE="push" && CI_COMMIT_BRANCH==$CI_DEFAULT_BRANCH` | `test` → `version` → `app-build` → `container:image` → `package` → `release:gitlab` → **`deploy:prod`**                                    |
-| **Branch `ci-cd` with `FORCE_RELEASE=true`**  | `CI_COMMIT_BRANCH=="ci-cd" && FORCE_RELEASE=="true"`                | `app-build` → `version` → `container:image` → `package` → `release:gitlab` → _(optional if desired)_ **`deploy:prod`** (currently yes)     |
-| **Push tag** (if applicable)                  | _(not explicitly defined)_                                          | By default, no specific job                                                                                                                |
-| **MR without frontend changes**               | MR + no changes in `src/**`                                         | `a11y` and `e2e-offline` **not** triggered; the rest run                                                                                   |
-| **MR without `pnpm-lock.yaml` change**        | MR + no changes to the lockfile                                     | `osv` **not** triggered                                                                                                                    |
+| Scenario                                     | Condition (`rules`)                                                 | Executed jobs (logical order)                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **MR → main**                                | `CI_PIPELINE_SOURCE="merge_request_event"`                          | `test`, `lint`, `typecheck`, `secrets`, _(optional if changes)_ `a11y`, `e2e-offline`, `osv`, **`app-build`**                          |
+| **Push on main** (post-merge)                | `CI_PIPELINE_SOURCE="push" && CI_COMMIT_BRANCH==$CI_DEFAULT_BRANCH` | `test` → `version` → `app-build` → `container:image` → `package` → `release:gitlab` → **`deploy:prod`**                                |
+| **Branch `ci-cd` with `FORCE_RELEASE=true`** | `CI_COMMIT_BRANCH=="ci-cd" && FORCE_RELEASE=="true"`                | `app-build` → `version` → `container:image` → `package` → `release:gitlab` → _(optional if desired)_ **`deploy:prod`** (currently yes) |
+| **Push tag** (if applicable)                 | _(not explicitly defined)_                                          | By default, no specific job                                                                                                            |
+| **MR without frontend changes**              | MR + no changes in `src/**`                                         | `a11y` and `e2e-offline` **not** triggered; the rest run                                                                               |
+| **MR without `pnpm-lock.yaml` change**       | MR + no changes to the lockfile                                     | `osv` **not** triggered                                                                                                                |
 
 > Note: `deploy:prod` depends on the runner tagged `production` and `vance`, which runs on the production VM.
 
