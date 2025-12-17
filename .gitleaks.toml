@@ -8,3 +8,9 @@ useDefault = true
 
 # If there are any rules you don't want to inherit, they can be specified here.
 disabledRules = [ "generic-api-key"]
+
+[allowlist]
+paths = [
+  "server/.env.test",
+  ".env.test"
+]

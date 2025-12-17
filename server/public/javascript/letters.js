@@ -3,10 +3,9 @@
     const sides = document.getElementsByClassName("side-content");
 
     // Config
-    console.log(window.outerWidth);
-    const BLOCKS_PER_SIDE =
-      window.outerWidth > 770 ? 400 : 180; // moins d'éléments
-    console.log(BLOCKS_PER_SIDE)
+    //  console.log(window.outerWidth);
+    const BLOCKS_PER_SIDE = window.outerWidth > 770 ? 400 : 180; // moins d'éléments
+    //    console.log(BLOCKS_PER_SIDE)
     const UPDATE_COUNT = Math.floor(BLOCKS_PER_SIDE * 0.3); // ~30 %
     const UPDATE_DELAY = 1200; // ms
 
@@ -35,14 +34,7 @@
     function tick() {
       // Nettoyage uniquement des blocs touchés au tick précédent
       touchedLastFrame.forEach((span) => {
-        span.classList.remove(
-          "overwrite",
-          "fadeout",
-          "mem-v0",
-          "mem-v1",
-          "mem-v2",
-          "mem-v3"
-        );
+        span.classList.remove("overwrite", "fadeout", "mem-v0", "mem-v1", "mem-v2", "mem-v3");
       });
       touchedLastFrame.clear();
 

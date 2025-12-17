@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import mockLead from "../fixtures/lead.json" assert { type: "json" };
-import MockControl from "./mock-control";
+import MockControl from "../utils/mock-control";
 import { seedIndexedDB } from "./seed-indexedDB";
 
 const mockControl = new MockControl();

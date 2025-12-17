@@ -78,6 +78,7 @@ test:
     - when: always
   extends: .node-base
   script:
+    # grabs front and server tests
     - test -d artifacts/coverage || (mkdir -p artifacts/coverage && echo "no coverage" > artifacts/coverage/README.txt)
     - NODE_ENV=test pnpm vitest run --coverage --no-color #yup  gitlab regex parser doesent like the ANSI shell color chars
   coverage: '/^All files[^\n]*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*%?\s*\|/'
@@ -92,7 +93,6 @@ test:
         path: artifacts/coverage/cobertura-coverage.xml #coverage report in gitlab change/commit UI
     expire_in: 1 month
 
-# it must test the backend to now...
 
 # ############################
 # # E2E OFFLINE (Playwright)
@@ -253,7 +253,7 @@ secrets:
   stage: security
   needs: []
   rules:
-    - when: always
+    - when: on_success
   image:
     name: zricethezav/gitleaks:latest
     # pull_policy: if-not-present
@@ -585,7 +585,7 @@ badges:
   stage: report
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
-      when: always
+      when: on_success
     - when: never
   needs:
     - { job: lint, artifacts: true, optional: true }
@@ -596,7 +596,7 @@ badges:
     - { job: e2e-offline, artifacts: true, optional: true }
     - { job: osv, artifacts: true, optional: true }
     - { job: secrets, artifacts: true, optional: true }
-  when: always
+  when: on_success
   extends: .node-base
   script:
     - mkdir -p artifacts/badges
@@ -624,7 +624,7 @@ report:
   stage: report
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
-      when: always
+      when: on_success
     - when: never
   needs:
     - { job: badges, artifacts: true }

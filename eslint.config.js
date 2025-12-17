@@ -71,7 +71,7 @@ export default [
   },
   // E2E Tests - pas de type checking strict
   {
-    files: ["tests/e2e/**/*.ts"],
+    files: ["tests/**/*.ts"],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
       parser: tseslint.parser,
