@@ -5,12 +5,14 @@ Le mock HubSpot supporte un système de contrôle d'erreurs pour tester les scé
 ## 🎯 Démarrage
 
 ### Mode normal
+
 ```bash
 cd hubspot-mock
 npm run dev  # ou node server.js
 ```
 
 ### Mode CHAOS (aléatoire)
+
 ```bash
 CHAOS=1 CHAOS_P500=0.3 node server.js
 ```
@@ -20,11 +22,13 @@ CHAOS=1 CHAOS_P500=0.3 node server.js
 ### Endpoints disponibles
 
 #### 1. Vérifier le statut du mock
+
 ```bash
 GET /__mock-control/status
 ```
 
 **Réponse:**
+
 ```json
 {
   "chaos": false,
@@ -53,16 +57,19 @@ Content-Type: application/json
 ```
 
 **Types d'erreur disponibles:**
+
 - `validation` → Retourne 400 avec catégorie `VALIDATION_ERROR`
 - `unauthorized` → Retourne 401 avec catégorie `AUTHENTICATION_ERROR`
 - `server_error` → Retourne 500 avec catégorie `SERVER_ERROR`
 
 #### 3. Désactiver le mode d'erreur
+
 ```bash
 POST /__mock-control/error/disable
 ```
 
 #### 4. Réinitialiser le mock
+
 ```bash
 POST /__mock-control/reset
 ```
@@ -74,17 +81,12 @@ Réinitialise les erreurs **et** supprime toutes les données (prospects, etc.)
 ### 1. Via la classe MockControl
 
 ```typescript
-import { MockControl } from './mock-control';
+import { MockControl } from "./mock-control";
 
-const mockControl = new MockControl('http://localhost:4000');
+const mockControl = new MockControl("http://127.0.0.1:4000");
 
 // Activer une erreur de validation
-await mockControl.enableError(
-  'validation',
-  'INVALID_EMAIL',
-  'Invalid email format',
-  'email'
-);
+await mockControl.enableError("validation", "INVALID_EMAIL", "Invalid email format", "email");
 
 // Faire la requête qui va échouer...
 
@@ -96,6 +98,7 @@ await mockControl.reset();
 ```
 
 ### 2. Vérifier le statut
+
 ```typescript
 const status = await mockControl.getStatus();
 console.log(status.errorMode); // { enabled: true, type: 'validation', ... }
@@ -126,25 +129,21 @@ Quand un mode d'erreur est activé, le mock retourne:
 ## 🔄 Exemples de flux de test
 
 ### Test: Erreur de validation
+
 ```typescript
-test('should handle validation error', async () => {
+test("should handle validation error", async () => {
   // 1. Préparer le mock
-  await mockControl.enableError(
-    'validation',
-    'INVALID_EMAIL',
-    'Invalid email',
-    'email'
-  );
+  await mockControl.enableError("validation", "INVALID_EMAIL", "Invalid email", "email");
 
   // 2. Naviguer et remplir le formulaire
-  await page.goto('/');
+  await page.goto("/");
   await fillForm(page);
 
   // 3. Soumettre
   await submitForm(page);
 
   // 4. Vérifier que l'erreur est affichée
-  await expect(page.locator('text=Invalid email')).toBeVisible();
+  await expect(page.locator("text=Invalid email")).toBeVisible();
 
   // 5. Nettoyer
   await mockControl.reset();
@@ -152,10 +151,11 @@ test('should handle validation error', async () => {
 ```
 
 ### Test: Récupération après erreur
+
 ```typescript
-test('should recover after error', async () => {
+test("should recover after error", async () => {
   // 1. Première tentative → erreur
-  await mockControl.enableError('server_error');
+  await mockControl.enableError("server_error");
   await submitAndExpectError(page);
 
   // 2. Désactiver l'erreur
@@ -191,7 +191,7 @@ curl -X POST http://localhost:4000/__mock-control/reset
 curl http://localhost:4000/__mock-control/status | jq
 ```
 
-Ou via PowerShell:  
+Ou via PowerShell:
 
 ```powershell
 # Activer erreur
@@ -223,7 +223,7 @@ node server.js
 # Vérifier le port 4000 est libre
 ```
 
-### Error: Cannot POST /__mock-control/error/enable
+### Error: Cannot POST /\_\_mock-control/error/enable
 
 - Vérifier que le mock tourne sur `http://localhost:4000`
 - Vérifier les headers `Content-Type: application/json`

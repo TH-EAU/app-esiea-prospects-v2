@@ -11,6 +11,9 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import nocache from "nocache";
+import timeout from "connect-timeout";
+
+import authCheck from "./middleware/authCheck.js";
 
 import indexRouter from "./routes/index.js";
 import apiRouter from "./routes/api.js";
@@ -20,11 +23,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-app.set('trust proxy', 'loopback') 
+app.set("trust proxy", "loopback");
 
-nunjucks.configure("views", {
+nunjucks.configure(path.join(__dirname, "views"), {
   autoescape: true,
   express: app,
+  watch: process.env.NODE_ENV === "development",
 });
 
 // view engine setup
@@ -36,6 +40,9 @@ logStartup();
 
 // Use persistent file logger instead of dev logger
 app.use(httpLogger);
+// Use shorter timeout for tests (2s) to make tests faster
+const timeoutDuration = process.env.NODE_ENV === 'test' ? '2s' : '3s';
+app.use(timeout(timeoutDuration));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -53,6 +60,13 @@ const limiter = rateLimit({
 
 app.use(limiter);
 app.use(nocache());
+app.use(authCheck);
+
+function haltOnTimedout(req, res, next){
+  if (!req.timedout) next();
+  else res.status(504).end();
+}
+app.use(haltOnTimedout);
 
 //serve static files
 app.use(express.static(path.join(__dirname, "public")));

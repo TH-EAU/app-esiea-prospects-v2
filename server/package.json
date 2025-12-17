@@ -6,8 +6,11 @@
   "node": ">=18",
   "scripts": {
     "start": "node -r dotenv/config ./bin/www dotenv_config_path=.env.production",
+    "dev": "nodemon --config nodemon.json node -r  dotenv/config ./bin/www dotenv_config_path=.env.local",
     "start:e2e": "node -r dotenv/config ./bin/www dotenv_config_path=.env.e2e",
-    "dev": "nodemon --config nodemon.json node -r  dotenv/config ./bin/www dotenv_config_path=.env.local"
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "axios": "^1.11.0",
@@ -26,6 +29,12 @@
     "uuid": "^13.0.0"
   },
   "devDependencies": {
-    "express-list-endpoints": "^7.1.1"
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.1",
+    "@types/supertest": "^6.0.3",
+    "@vitest/ui": "^4.0.10",
+    "express-list-endpoints": "^7.1.1",
+    "supertest": "^7.1.4",
+    "vitest": "^3.2.4"
   }
 }

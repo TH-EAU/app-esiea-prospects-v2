@@ -21,6 +21,9 @@ function getAuthHeaders() {
 }
 
 function formatHubspotErrors(err, res) {
+  if(!err.response?.data.category)
+    throw err;
+
   res.status(err.response?.status).json({
     error: err.response?.statusText,
     details: {

@@ -41,5 +41,6 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.test
 
 .pnpm-store/

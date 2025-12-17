@@ -35,8 +35,12 @@ const consoleLogStream = fs.createWriteStream(
   { flags: 'a' }
 );
 
-// Middleware Morgan pour HTTP logs
-export const httpLogger = morgan('combined', { stream: accessLogStream });
+// Middleware Morgan pour HTTP logs (skip in tests - morgan can be slow)
+const morganLoggerMiddleware = process.env.NODE_ENV === 'test' 
+  ? (req, res, next) => next()
+  : morgan('combined', { stream: accessLogStream });
+
+export const httpLogger = morganLoggerMiddleware;
 
 // Override console.log, console.error, console.warn pour écrire dans les fichiers
 const originalLog = console.log;
