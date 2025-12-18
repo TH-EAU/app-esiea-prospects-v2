@@ -9,7 +9,8 @@ export default defineConfig({
     environment: "node",
     setupFiles: ["./server/tests/setup.ts"],
     globals: true,
-    maxWorkers:1,
+    maxWorkers:5,
+    maxConcurrency:1,
     testTimeout: 15000,
     hookTimeout: 15000,
     env: {

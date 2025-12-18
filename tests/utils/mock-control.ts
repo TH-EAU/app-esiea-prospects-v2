@@ -68,7 +68,7 @@ export default class MockControl {
         this.httpServer.close(() => {
           resolve();
         });
-      } catch (e) {
+      } catch (_e) {
         resolve();
       }
     });
