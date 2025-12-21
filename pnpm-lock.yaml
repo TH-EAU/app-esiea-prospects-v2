@@ -35,6 +35,9 @@ importers:
       idb:
         specifier: ^8.0.3
         version: 8.0.3
+      libphonenumber-js:
+        specifier: ^1.12.24
+        version: 1.12.31
       lightningcss:
         specifier: ^1.30.2
         version: 1.30.2
@@ -132,6 +135,9 @@ importers:
       msw:
         specifier: ^2.10.5
         version: 2.10.5(@types/node@24.10.2)(typescript@5.8.3)
+      playwright-indexeddb:
+        specifier: ^1.0.0
+        version: 1.0.0(@playwright/test@1.57.0)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -3189,6 +3195,9 @@ packages:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
     engines: {node: '>= 0.8.0'}
 
+  libphonenumber-js@1.12.31:
+    resolution: {integrity: sha512-Z3IhgVgrqO1S5xPYM3K5XwbkDasU67/Vys4heW+lfSBALcUZjeIIzI8zCLifY+OCzSq+fpDdywMDa7z+4srJPQ==}
+
   lightningcss-android-arm64@1.30.2:
     resolution: {integrity: sha512-BH9sEdOCahSgmkVhBLeU7Hc9DWeZ1Eb6wNS6Da8igvUwAe0sqROHddIlvU06q3WyXVEOYDZ6ykBZQnjTbmo4+A==}
     engines: {node: '>= 12.0.0'}
@@ -3619,6 +3628,11 @@ packages:
     resolution: {integrity: sha512-agTcKlMw/mjBWOnD6kFZttAAGHgi/Nw0CZ2o6JqWSbMlI219lAFLZZCyqByTsvVAJq5XA5H8cA6PrvBRpBWEuQ==}
     engines: {node: '>=18'}
     hasBin: true
+
+  playwright-indexeddb@1.0.0:
+    resolution: {integrity: sha512-bh2YOyF62hm0IHBvFkHMRu5vQFoBCa4M5BPlnL8lDQTAXiKKTlQIIA+kJ+nPi9wPXLqVbZJb+lPylVUpZ/ykpg==}
+    peerDependencies:
+      '@playwright/test': ^1.40.0
 
   playwright@1.57.0:
     resolution: {integrity: sha512-ilYQj1s8sr2ppEJ2YVadYBN0Mb3mdo9J0wQ+UuDhzYqURwSoW4n1Xs5vs7ORwgDGmyEh33tRMeS8KhdkMoLXQw==}
@@ -8273,6 +8287,8 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
 
+  libphonenumber-js@1.12.31: {}
+
   lightningcss-android-arm64@1.30.2:
     optional: true
 
@@ -8654,6 +8670,10 @@ snapshots:
   picomatch@4.0.3: {}
 
   playwright-core@1.57.0: {}
+
+  playwright-indexeddb@1.0.0(@playwright/test@1.57.0):
+    dependencies:
+      '@playwright/test': 1.57.0
 
   playwright@1.57.0:
     dependencies:

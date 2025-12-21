@@ -15,7 +15,12 @@ import {
 } from "@/models/Lead";
 import enumToCollection, { arrayToCollection } from "@/utils/enumToCollection";
 
-const LeadForm = () => {
+const programOptions = enumToCollection(Program);
+const studyLevelOptions = enumToCollection(StudyLevel);
+const expertTrackOptions = enumToCollection(ExpertTrack);
+//const specialtiesOptions = enumToCollection(Specialties);
+
+export const LeadForm = () => {
   const {
     register,
     watch,
@@ -81,7 +86,7 @@ const LeadForm = () => {
         {/* Champs cachés pour désactiver l'autocomplétion du navigateur */}
         <input type="password" style={{ display: 'none' }} tabIndex={-1} aria-hidden="true" />
         <Stack gap={6} align="stretch">
-          {/* Nom, Prénon */}
+          {/* Nom, Prénom */}
           <Group>
             <Field.Root invalid={!!errors.lastName}>
               <Field.Label>
@@ -112,7 +117,7 @@ const LeadForm = () => {
           </Group>
 
           {/* Email, Téléphone */}
-          <Group>
+          <Group alignItems="flex-start">
             <Field.Root invalid={!!errors.email}>
               <Field.Label>Email</Field.Label>
               <Input
@@ -146,6 +151,7 @@ const LeadForm = () => {
                 })}
                 autoComplete="off"
               />
+              <Field.HelperText>Format recommandé :  +33 6 12 34 56 78</Field.HelperText>
               <Field.ErrorText>{errors.phone?.message}</Field.ErrorText>
             </Field.Root>
           </Group>
@@ -526,9 +532,4 @@ const LeadForm = () => {
   );
 };
 
-export default LeadForm;
 
-const programOptions = enumToCollection(Program);
-const studyLevelOptions = enumToCollection(StudyLevel);
-const expertTrackOptions = enumToCollection(ExpertTrack);
-//const specialtiesOptions = enumToCollection(Specialties);

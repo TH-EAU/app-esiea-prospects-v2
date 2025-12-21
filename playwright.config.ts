@@ -9,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [["junit", { outputFile: path.join(ROOT, "artifacts", "results.xml") }]],
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: "http://localhost:5173/app/",
     trace: "on-first-retry",
     headless: true,
   },
@@ -22,7 +22,7 @@ export default defineConfig({
       command: "pnpm start:e2e",
       cwd: path.resolve(ROOT, "hubspot-mock"),
       url: "http://localhost:4000/health",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 20_000,
       stdout: "pipe",
       stderr: "pipe",
@@ -34,7 +34,7 @@ export default defineConfig({
       command: "pnpm start:e2e",
       cwd: path.resolve(ROOT, "server"),
       url: "http://localhost:3000/version",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 20_000,
       stdout: "pipe",
       stderr: "pipe",
@@ -46,7 +46,7 @@ export default defineConfig({
       command: "pnpm dev:e2e",
       cwd: path.resolve(ROOT),
       url: "http://localhost:5173",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 20_000,
       stdout: "pipe",
       stderr: "pipe",
@@ -57,16 +57,31 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: ["--allow-file-access-from-files"],
+        },
+      },
     },
     /* Test against mobile viewports. */
     {
       name: "Mobile Chrome",
-      use: { ...devices["Pixel 5"] },
+      use: {
+        ...devices["Pixel 5"],
+        launchOptions: {
+          args: ["--allow-file-access-from-files"],
+        },
+      },
     },
     {
       name: "Tablet Chrome",
-      use: { ...devices["Galaxy Tab S4"] },
+      use: {
+        ...devices["Galaxy Tab S4"],
+        launchOptions: {
+          args: ["--allow-file-access-from-files"],
+        },
+      },
     },
   ],
 });

@@ -5,7 +5,7 @@ const mockControl = new MockControl();
 
 test.beforeAll(async () => {
   console.log("SERVERS STARTED");
-  const r = await fetch("http://127.0.0.1:4000/health");
+  const r = await fetch("http://localhost:4000/health");
   r.json()
     .then((data) => {
       console.log("Exhibitions data loaded:", data);

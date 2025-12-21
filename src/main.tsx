@@ -8,9 +8,10 @@ import { registerSW } from "virtual:pwa-register";
 import Navbar from "./components/navbar.tsx";
 import { Provider } from "./components/ui/provider.tsx";
 import { ToastProvider } from "./contexts/ToastContext.tsx";
+import { getDBPromise } from "./store/db.ts";
 import { checkAppVersion } from "./utils/sw-version-check.ts";
 import ExhibitionsList from "./views/ExhibitionsList.tsx";
-import LeadForm from "./views/LeadForm.tsx";
+import {LeadForm} from "./views/LeadForm.tsx";
 import LeadList from "./views/LeadList.tsx";
 import ThanksView from "./views/ThanksView.tsx";
 
@@ -69,6 +70,42 @@ if (location.pathname.startsWith("/app")) {
 
 document.getElementById("loader")?.classList.add("fade-out");
 
+// Expose DB for testing (E2E tests need access to IndexedDB)
+// Call getDBPromise and store the result immediately
+const initDb = async () => {
+  (window as any).__DB_PROMISE = await getDBPromise();
+  //console.log("[TEST] DB exposed at window.__DB_PROMISE");
+};
+initDb().catch(err => console.error("[TEST] Failed to init DB:", err));
+
+// Expose phone normalization helper for tests
+// We import it dynamically inside the function to avoid module loading issues
+(window as any).__normalizePhone = (phone: string) => {
+  if (!phone) return phone;
+  try {
+    // Access the normalization function from window context
+    // This uses a runtime import approach that's been pre-loaded
+    const libs = (window as any).__LIBS || {};
+    if (libs.parsePhoneNumberFromString) {
+      const parsed = libs.parsePhoneNumberFromString(phone, "FR");
+      return parsed ? parsed.formatInternational() : phone;
+    }
+    return phone;
+  } catch (e) {
+    console.error("[TEST] Failed to normalize phone:", e);
+    return phone;
+  }
+};
+
+// Pre-load the library to ensure it's available synchronously
+(async () => {
+  try {
+    const { parsePhoneNumberFromString } = await import("libphonenumber-js");
+    (window as any).__LIBS = { parsePhoneNumberFromString };
+  } catch (e) {
+    console.error("[TEST] Failed to pre-load libphonenumber-js:", e);
+  }
+})();
 const queryClient = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
