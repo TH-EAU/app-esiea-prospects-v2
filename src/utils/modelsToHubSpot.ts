@@ -1,3 +1,5 @@
+import { parsePhoneNumberFromString } from "libphonenumber-js";
+
 import type { Exhibition } from "@/models/Exhibition";
 import { ExpertTrack, type Lead, Program, StudyLevel, Year } from "@/models/Lead";
 import { SyncStatus } from "@/models/SyncStatus";
@@ -19,18 +21,24 @@ export function mapHubspotEventToExhibition(event: HubspotMarketingEvent): Exhib
 }
 
 //FIXME : Business logic is scattered (1/3)
-export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties {
+export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties { 
+    //final phone cleanup
+    const phone = parsePhoneNumberFromString(lead.phone, "FR");
+    lead.phone =  phone ? phone.formatInternational() : lead.phone;
+
     return {
         //personnal infos
         firstname: lead.firstName,
         lastname: lead.lastName,
         email: lead.email,
-        mobilephone: lead.phone, //should have country prefix
+
+        phone: lead.phone,
+        mobilephone: lead.phone, 
         zip: lead.postalCode ? parseInt(lead.postalCode) : 0,
         pays: lead.country.toLowerCase(),
 
         //formation infos
-        niveau_etude: studyLevelToniveau_etude[lead.studyLevel],
+        niveau_etude: studyLevelToNiveau_etude[lead.studyLevel],
         campus: (lead.campus ?? "paris").toLowerCase(),
         formation_souhaitee: programToformation_souhaitee[lead.program],
         niveau_formation_souhaitee: lead.year?.replace("A", "e") ?? "1e", //1A => 1e
@@ -54,7 +62,7 @@ const programToformation_souhaitee = {
     [Program["ms-sis"]]: "",
 };
 
-const studyLevelToniveau_etude = {
+const studyLevelToNiveau_etude = {
     [StudyLevel.troisieme]: "troisieme",
     [StudyLevel.seconde]: "seconde",
     [StudyLevel.premiere]: "premiere",

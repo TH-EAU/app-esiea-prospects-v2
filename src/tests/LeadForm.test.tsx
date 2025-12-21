@@ -5,11 +5,11 @@ import React from 'react';
 import { beforeEach, vi } from 'vitest';
 import { describe, expect, it } from 'vitest';
 
-import LeadForm from '../views/LeadForm';
+import {LeadForm} from '../views/LeadForm';
 
 // Mocks
 vi.mock('@chakra-ui/react', () => ({
-  Button: ({ children, onClick, loading, type, _colorScheme, ...props }: any) => (
+  Button: ({ children, onClick, loading, type, ...props }: any) => (
     <button onClick={onClick} disabled={loading} type={type} {...props}>
       {children}
     </button>
@@ -35,6 +35,7 @@ vi.mock('@chakra-ui/react', () => ({
     Label: ({ children }: { children: React.ReactNode }) => <label>{children}</label>,
     RequiredIndicator: () => <span>*</span>,
     ErrorText: ({ children }: { children: React.ReactNode }) => <div data-testid="error-text">{children}</div>,
+    HelperText: ({ children }: { children: React.ReactNode }) => <div data-testid="helper-text">{children}</div>,
   },
   Group: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Input: (() => {

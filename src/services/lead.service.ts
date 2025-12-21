@@ -1,3 +1,5 @@
+import { parsePhoneNumberFromString } from "libphonenumber-js";
+
 import type { Lead } from "@/models/Lead";
 import type { SyncStatus } from "@/models/SyncStatus";
 import { create, deleteOne, LeadBDType, read, update } from "@/repositories/indexDb";
@@ -12,26 +14,63 @@ import type {
 import { leadsToCSV } from "@/utils/leadsToCSV";
 import { mapLeadToHubspotContact } from "@/utils/modelsToHubSpot";
 
+/**
+ * Normalize a phone number to international format
+ * If parsing fails, returns the original value
+ */
+const normalizePhoneNumber = (phone: string): string => {
+    if (!phone) return phone;
+    const parsed = parsePhoneNumberFromString(phone, "FR");
+    return parsed ? parsed.formatInternational() : phone;
+};
+
+/**
+ * Apply phone normalization to a single lead
+ */
+const normalizeLead = (lead: Lead): Lead => {
+    return {
+        ...lead,
+        phone: normalizePhoneNumber(lead.phone),
+    };
+};
+
+/**
+ * Apply phone normalization to multiple leads
+ */
+const normalizeLeads = (leads: Lead[]): Lead[] => {
+    return leads.map(normalizeLead);
+};
+
 export const CreateLead = (lead: Lead) => {
-    return create<Lead>(LeadBDType, lead);
+    //cleanup or preprocessing can be done here
+    const normalizedLead = normalizeLead(lead);
+    
+    return create<Lead>(LeadBDType, normalizedLead);
 };
 
 export const GetAllLeadByExhibition = async (exhibitionId: string) => {
-    return await read(LeadBDType, {
+    const leads = await read(LeadBDType, {
         field: "exhibitionId",
         values: [exhibitionId],
     });
+    
+    // Normalize and update phone numbers on read
+    return UpdateLeads(leads);;
 };
 
 export const GetAllLeadByleadsIds = async (leadsIds: string[]) => {
-    return (await read(LeadBDType, {
+    const leads = await read(LeadBDType, {
         field: "id",
         values: leadsIds,
-    })) as Lead[];
+    });
+    
+    // Normalize phone numbers on read
+    return normalizeLeads(leads as Lead[]);
 };
 
 export const UpdateLeadsStatus = async (leads: Lead[], status: SyncStatus) => {
-    return (await Promise.all(leads.map((lead) => update(LeadBDType, { ...lead, status })))) as Lead[];
+    const normalizedLeads = normalizeLeads(leads);
+    return (await Promise.all(normalizedLeads.map((lead) => update(LeadBDType, { ...lead, status })))) as Lead[];
 };
 
 // Synchro trough HubSpot API
@@ -59,6 +98,12 @@ export const SyncLeadsWithHubspot = async (leads: Lead[], exhibitionRemoteId: st
 
     await associateProspectsWithExhibition(exhibitionRemoteId, "attend", attendanceInputs);
 };
+
+export const UpdateLeads = async (leads: Lead[]) => {
+    const normalizedLeads = normalizeLeads(leads);
+    return (await Promise.all(normalizedLeads.map((lead) => update(LeadBDType, { ...lead })))) as Lead[];
+};
+
 
 export const DeleteLeads = (leadsIds: string[]) => {
     return Promise.all(leadsIds.map((leadId) => deleteOne(leadId)));
