@@ -19,13 +19,13 @@ function getIndexedDBInstance(page: Page) {
  * Tests E2E pour la normalisation du numéro de téléphone
  * Valide le nettoyage à multiple niveaux :
  * 1. Format saisi: 0612345678
- * 2. Format stocké en IndexedDB: +33 6 12 34 56 78 (international)
+ * 2. Format stocké en IndexedDB: +33612345678 (international)
  */
 test.describe("Phone Number Formatting", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/app/", { waitUntil: "domcontentloaded" });
   });
-  test("should normalize phone number from form input (0612345678 => +33 6 12 34 56 78)", async ({
+  test("should normalize phone number from form input (0612345678 => +33612345678)", async ({
     page,
   }) => {
     // Naviguer vers le formulaire
@@ -99,17 +99,17 @@ test.describe("Phone Number Formatting", () => {
     ) as Lead;
 
     // Vérifier que le numéro de téléphone en IndexedDB est bien formaté
-    // Le format international français devrait être: +33 6 12 34 56 78
-    expect(storedLead?.phone).toBe("+33 6 12 34 56 78");
+    // Le format international français devrait être: +33612345678
+    expect(storedLead?.phone).toBe("+33612345678");
   });
 
   test("should handle various phone number formats", async ({ page }) => {
     // Test avec différents formats d'entrée
     const phoneFormats = [
-      { input: "0612345678", expected: "+33 6 12 34 56 78" },
-      { input: "+33612345678", expected: "+33 6 12 34 56 78" },
-      { input: "+33 6 12 34 56 78", expected: "+33 6 12 34 56 78" },
-      { input: "06 12 34 56 78", expected: "+33 6 12 34 56 78" },
+      { input: "0612345678", expected: "+33612345678" },
+      { input: "+33612345678", expected: "+33612345678" },
+      { input: "+33 6 12 34 56 78", expected: "+33612345678" },
+      { input: "06 12 34 56 78", expected: "+33612345678" },
     ];
 
     await page.goto("/app/prospects/srv-1", { waitUntil: "networkidle" });
