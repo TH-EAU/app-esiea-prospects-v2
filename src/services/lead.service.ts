@@ -21,7 +21,7 @@ import { mapLeadToHubspotContact } from "@/utils/modelsToHubSpot";
 const normalizePhoneNumber = (phone: string): string => {
     if (!phone) return phone;
     const parsed = parsePhoneNumberFromString(phone, "FR");
-    return parsed ? parsed.formatInternational() : phone;
+    return parsed ? parsed.format("E.164") : phone;
 };
 
 /**

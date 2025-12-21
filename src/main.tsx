@@ -88,7 +88,7 @@ initDb().catch(err => console.error("[TEST] Failed to init DB:", err));
     const libs = (window as any).__LIBS || {};
     if (libs.parsePhoneNumberFromString) {
       const parsed = libs.parsePhoneNumberFromString(phone, "FR");
-      return parsed ? parsed.formatInternational() : phone;
+      return parsed ? parsed.format("E.164") : phone;
     }
     return phone;
   } catch (e) {

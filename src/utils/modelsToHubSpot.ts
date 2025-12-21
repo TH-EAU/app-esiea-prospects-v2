@@ -24,7 +24,7 @@ export function mapHubspotEventToExhibition(event: HubspotMarketingEvent): Exhib
 export function mapLeadToHubspotContact(lead: Lead): HubspotProspectProperties { 
     //final phone cleanup
     const phone = parsePhoneNumberFromString(lead.phone, "FR");
-    lead.phone =  phone ? phone.formatInternational() : lead.phone;
+    lead.phone =  phone ? phone.format("E.164") : lead.phone;
 
     return {
         //personnal infos
