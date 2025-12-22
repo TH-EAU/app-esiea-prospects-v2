@@ -15,7 +15,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AxiosError } from "axios";//FIXME : break SOC
+import { AxiosError } from "axios"; //FIXME : break SOC
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { FaFileCsv } from "react-icons/fa6";
 import {
@@ -32,6 +32,7 @@ import DeleteDialog from "@/components/deleteDialog";
 import { Gate } from "@/components/gate";
 import LeadDetails from "@/components/leadDetails";
 import { useToastContext } from "@/contexts/ToastContext";
+import { useExhibition } from "@/hooks/exhibition.queries";
 import { leadKeys } from "@/hooks/keyFactory";
 import { useDeleteLeads, useSyncLeads } from "@/hooks/lead.mutations";
 import { useLeadsByExhibition } from "@/hooks/lead.queries";
@@ -41,6 +42,10 @@ import { exportLeadsToCSV } from "@/services/lead.service";
 
 const LeadList = () => {
   const { exhibitionId } = useParams();
+
+  const exhibitionQuery = useExhibition(exhibitionId!);
+  const exhibition = exhibitionQuery?.data;
+
   const { data, error, isLoading } = useLeadsByExhibition(exhibitionId!);
   const [checked, setChecked] = useState<string[]>([]);
   const [allChecked, setAllChecked] = useState<boolean>(false);
@@ -152,8 +157,7 @@ const LeadList = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Separator />
           <Breadcrumb.Item>
-            <Link to="/">{exhibitionId}</Link>
-            {/* FIXME : fetch exhibition name */}
+            <Link to={`/prospects/${exhibitionId}`}>{exhibition?.name}</Link>
           </Breadcrumb.Item>
         </Breadcrumb.List>
       </Breadcrumb.Root>
