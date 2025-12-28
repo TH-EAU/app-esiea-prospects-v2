@@ -151,7 +151,7 @@ export const LeadForm = () => {
                 })}
                 autoComplete="off"
               />
-              <Field.HelperText>Format recommandé :  +33 6 12 34 56 78</Field.HelperText>
+              <Field.HelperText>Format recommandé :  +33612345678</Field.HelperText>
               <Field.ErrorText>{errors.phone?.message}</Field.ErrorText>
             </Field.Root>
           </Group>
