@@ -97,6 +97,9 @@ export const SyncLeadsWithHubspot = async (leads: Lead[], exhibitionRemoteId: st
     }));
 
     await associateProspectsWithExhibition(exhibitionRemoteId, "attend", attendanceInputs);
+
+    // Return leads for further processing (like status update)
+    return leads;
 };
 
 export const UpdateLeads = async (leads: Lead[]) => {

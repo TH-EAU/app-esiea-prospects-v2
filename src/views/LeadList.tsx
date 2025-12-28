@@ -77,6 +77,7 @@ const LeadList = () => {
             queryKey: leadKeys.byExhibition(exhibitionId),
           });
         setChecked([]);
+        setAllChecked(false);
       },
       onError: () => {
         createToast(
@@ -93,9 +94,13 @@ const LeadList = () => {
     mutationSync.mutate(
       { leadsIds: checked, exhibitionId },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({
+            queryKey: leadKeys.byExhibition(exhibitionId),
+          });
           createToast("success", "Synchronisation réussie !", "Succès");
           setChecked([]);
+          setAllChecked(false);
         },
         onError: (e) => {
           //FIXME : axios error should be handeld in service layer

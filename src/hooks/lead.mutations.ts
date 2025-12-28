@@ -22,8 +22,8 @@ export const useSyncLeads = () => {
 		mutationFn: async ({ leadsIds, exhibitionId }: { leadsIds: string[]; exhibitionId: string }) => {
 			const leads = await GetAllLeadByleadsIds(leadsIds);
 			await SyncLeadsWithHubspot(leads, exhibitionId);
+			//FIXME: set status to SYNCED after successful sync for each lead and error logging for each failed lead
 			await UpdateLeadsStatus(leads, SyncStatus.SYNCED);
-			return leads;
 		}
 	});
 }

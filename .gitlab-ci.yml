@@ -134,7 +134,7 @@ e2e-offline:
   artifacts:
     when: always
     paths:
-    - playwright-report
+    - playwright-report/*
     - artifacts/offline.exit
     - artifacts/results.xml
     - test-results

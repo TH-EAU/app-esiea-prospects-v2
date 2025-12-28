@@ -35,9 +35,9 @@
 
 - [x] Sélection du niveau d’étude
   - [X] 3ème / Seconde / Première / Terminale / BUT / Licence / Autre
-- [ ] Si lycée : popup pour choisir la spécialité rapidement => nope
-- [ ] Saisie du nom du lycée (si pertinent)
-- [ ] Saisie du diplôme (BUT, Licence, Bac +X, etc.) => nope
+- [ ] Si lycée : popup pour choisir la spécialité rapidement => ❄️ Mis en pause
+- [ ] Saisie du nom du lycée (si pertinent) => ❄️ Mis en pause
+- [ ] Saisie du diplôme (BUT, Licence, Bac +X, etc.) => ❄️ Mis en pause
 
 ### Page 3/4 : Choix de formation
 
@@ -61,7 +61,7 @@
 
 ## 4. Gestion de la sortie/abandon de saisie
 
-- [ ] Si l’utilisateur quitte la saisie :
+- [ ] Si l’utilisateur quitte la saisie : 
   - [ ] Proposer de continuer à éditer
   - [ ] Proposer de quitter sans enregistrer
   - [ ] Proposer d’enregistrer puis quitter
