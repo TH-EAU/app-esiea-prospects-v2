@@ -162,7 +162,7 @@ const LeadList = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Separator />
           <Breadcrumb.Item>
-            <Link to={`/prospects/${exhibitionId}`}>{exhibition?.name}</Link>
+            <Link to={`/prospects/${exhibitionId}`}>{exhibition?.name ?? "Nom du salon"}</Link>
           </Breadcrumb.Item>
         </Breadcrumb.List>
       </Breadcrumb.Root>

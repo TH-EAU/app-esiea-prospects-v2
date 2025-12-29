@@ -11,7 +11,7 @@ const Navbar = () => {
             <Link to="/">
                 <Image src="/app/images/esiea.png" w={100} alt="ESIEA Logo"/>
             </Link>
-            <IconButton variant="ghost" onClick={toggleColorMode}>
+            <IconButton title={colorMode === "dark" ? "Basculer en mode sombre": "Basculer en mode clair"} variant="ghost" onClick={toggleColorMode} aria-label="toggle dark mode" name="toggle-theme">
                 {colorMode === "dark" ? (<IoIosMoon />) : (<IoMdSunny />)}
             </IconButton>
         </HStack >

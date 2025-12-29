@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     // Configuration globale
-    exclude: ["node_modules", "dist", "artifacts", "**/e2e/**"],
+    exclude: ["node_modules", "dist", "artifacts", "**/e2e/**","scripts/**"],
     reporters: ["junit", "json", "verbose"],
     outputFile: {
       junit: "./artifacts/junit-report.xml",

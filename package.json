@@ -6,7 +6,7 @@
   "packageManager": "pnpm@10.22.0",
   "scripts": {
     "dev": "vite --mode dev",
-    "dev:e2e": "vite --mode e2e --host 0.0.0.0 --port 5173 --strictPort",
+    "dev:e2e": "vite --mode e2e --host 0.0.0.0 --port 5173 --strictPort --no-open",
     "build": "tsc -b && vite build --mode production",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "lint:json": "eslint . --ext .ts,.tsx -f json -o ./artifacts/eslint-report.json || node -e \"process.exit(0)\"",
@@ -18,7 +18,8 @@
     "test:cov": "vitest run --coverage",
     "e2e": "playwright test --reporter=list",
     "e2e:ui": "playwright test --ui",
-    "e2e:ci": "pnpm exec playwright test --reporter=junit --reporter=list"
+    "e2e:ci": "pnpm exec playwright test --reporter=junit --reporter=list",
+    "a11y:ci": "node scripts/a11y-runner.mjs"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.25.0",
@@ -64,6 +65,8 @@
     "globals": "^16.3.0",
     "jsdom": "^26.1.0",
     "msw": "^2.10.5",
+    "pa11y": "^9.0.1",
+    "pa11y-ci": "^4.0.1",
     "playwright-indexeddb": "^1.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -73,6 +76,7 @@
     "vite-plugin-pwa": "^1",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^3.2.4",
+    "wait-on": "^9.0.3",
     "workbox-window": "^7.3.0"
   }
 }

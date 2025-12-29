@@ -1,0 +1,17 @@
+# Dockerfile pour A11y testing
+FROM ghcr.io/puppeteer/puppeteer:24
+
+USER root
+
+# Config pnpm globale (OBLIGATOIRE pour pnpm -g)
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+
+# Installer pnpm
+RUN npm install -g pnpm@10.22.0
+
+# Installer pa11y globalement via pnpm
+RUN pnpm install -g pa11y pa11y-ci
+
+USER pptruser
+WORKDIR /work

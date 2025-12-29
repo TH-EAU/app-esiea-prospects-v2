@@ -4,6 +4,8 @@ import { VitePWA } from "vite-plugin-pwa";
 import tsconfigPaths from "vite-tsconfig-paths";
 // const base = '/dist/'
 
+const isE2E =  process.env.E2E === "true";
+
 function forbidTestImports(): Plugin {
     // marche Windows/Linux
     const re = /[\\/]src[\\/](tests|__tests__)[\\/]/;
@@ -31,6 +33,7 @@ export default defineConfig({
             scope: "/app/",
             registerType: "autoUpdate",
             strategies: "generateSW",
+             disable: isE2E,
             manifest: {
                 name: "ESIEA Prospects",
                 short_name: "esiea-prospects",
