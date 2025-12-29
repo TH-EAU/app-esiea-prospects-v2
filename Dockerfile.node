@@ -25,4 +25,4 @@ RUN mkdir -p ./logs && chown -R node:node ./logs && chmod 755 ./logs
 
 USER node
 EXPOSE 3000
-CMD ["node", "./bin/www"]
+CMD ["node", "./bin/www.js"]

@@ -31,6 +31,7 @@ dist-ssr
 artifacts/*
 !artifacts/.gitkeep
 !artifacts/badges/.gitkeep
+!artifacts/screenshots/.gitkeep
 reports/*
 playwright-report/
 test-results/

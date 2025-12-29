@@ -3,7 +3,7 @@
 ## Statuts CI/CD
 
 - **Test** : [![coverage report](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/coverage.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
-- **QA** : [![typecheck](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/typecheck.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![bundle](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/bundle.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![a11y](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/a11y.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
+- **QA** : [![typecheck](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/typecheck.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![bundle](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/bundle.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![a11y](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/a11y.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) (WCAG2A)
 - **Lint** : [![eslint](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/eslint.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
 - **Sec** : [![gitleaks](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/gitleaks.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![osv](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/osv.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
 - **E2E** : [![offline](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/e2e.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
@@ -134,6 +134,26 @@ pnpm lint:pretty
 ```bash
 pnpm test
 ```
+
+### Accessibility tests
+
+```bash
+pnpm a11y:ci
+```
+
+[Pa11y tests documentation](https://www.npmjs.com/package/pa11y#actions)
+
+Rebuild and publish the CI image used for accessibility tests:
+
+```bash
+docker build -f Dockerfile.pa11y \
+  -t registry.esiea.fr/centre-info/app-esiea-prospects-v2/pa11y:24 .
+
+docker login registry.esiea.fr
+docker push registry.esiea.fr/centre-info/app-esiea-prospects-v2/pa11y:24
+```
+
+This image contains Chrome (Puppeteer), pnpm and Pa11y, and is used directly in the CI job `a11y`.  
 
 ### Build
 

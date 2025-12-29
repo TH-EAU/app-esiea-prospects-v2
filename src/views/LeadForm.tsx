@@ -82,9 +82,15 @@ export const LeadForm = () => {
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" method="post" noValidate>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        autoComplete="off"
+        method="post"
+        noValidate
+        id="lead-form"
+      >
         {/* Champs cachés pour désactiver l'autocomplétion du navigateur */}
-        <input type="password" style={{ display: 'none' }} tabIndex={-1} aria-hidden="true" />
+        <input type="password" style={{ display: "none" }} tabIndex={-1} aria-hidden="true" />
         <Stack gap={6} align="stretch">
           {/* Nom, Prénom */}
           <Group>
@@ -92,8 +98,8 @@ export const LeadForm = () => {
               <Field.Label>
                 Nom <Field.RequiredIndicator />
               </Field.Label>
-              <Input 
-                {...register("lastName", { required: "Nom obligatoire" })} 
+              <Input
+                {...register("lastName", { required: "Nom obligatoire" })}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
@@ -105,8 +111,8 @@ export const LeadForm = () => {
               <Field.Label>
                 Prénom <Field.RequiredIndicator />
               </Field.Label>
-              <Input 
-                {...register("firstName", { required: "Prénom obligatoire" })} 
+              <Input
+                {...register("firstName", { required: "Prénom obligatoire" })}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
@@ -151,7 +157,7 @@ export const LeadForm = () => {
                 })}
                 autoComplete="off"
               />
-              <Field.HelperText>Format recommandé :  +33612345678</Field.HelperText>
+              <Field.HelperText>Format recommandé : +33612345678</Field.HelperText>
               <Field.ErrorText>{errors.phone?.message}</Field.ErrorText>
             </Field.Root>
           </Group>
@@ -218,8 +224,11 @@ export const LeadForm = () => {
               control={control}
               rules={{ required: "Niveau d'étude obligatoire" }}
               render={({ field, fieldState }) => (
+                // data-testid attributes are intentionally exposed for a11y (pa11y)
+                // and e2e (playwright) tests – do not remove
                 <Field.Root invalid={!!fieldState.error}>
                   <Select.Root
+                    data-testid="study-level"
                     collection={studyLevelOptions}
                     value={field.value ? [field.value] : []}
                     onValueChange={(details) => field.onChange(details.value[0])}
@@ -228,7 +237,7 @@ export const LeadForm = () => {
                     <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
                     <Select.Label>Niveau d&apos;étude</Select.Label>
                     <Select.Control>
-                      <Select.Trigger>
+                      <Select.Trigger data-testid="study-level-trigger">
                         <Select.ValueText placeholder="Sélectionnez un niveau d'étude" />
                       </Select.Trigger>
                       <Select.IndicatorGroup>
@@ -323,6 +332,7 @@ export const LeadForm = () => {
               render={({ field, fieldState }) => (
                 <Field.Root invalid={!!fieldState.error}>
                   <Select.Root
+                    data-testid="program"
                     collection={programOptions}
                     value={field.value ? [field.value] : []}
                     onValueChange={(details) => field.onChange(details.value[0])}
@@ -331,7 +341,7 @@ export const LeadForm = () => {
                     <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
                     <Select.Label>Programme souhaité</Select.Label>
                     <Select.Control>
-                      <Select.Trigger>
+                      <Select.Trigger data-testid="program-trigger">
                         <Select.ValueText placeholder="Sélectionnez un Programme" />
                       </Select.Trigger>
                       <Select.IndicatorGroup>
@@ -363,6 +373,7 @@ export const LeadForm = () => {
               render={({ field, fieldState }) => (
                 <Field.Root invalid={!!fieldState.error}>
                   <Select.Root
+                    data-testid="campus"
                     collection={campusOptions}
                     value={field.value ? [field.value] : []}
                     onValueChange={(details) => field.onChange(details.value[0])}
@@ -371,7 +382,7 @@ export const LeadForm = () => {
                     <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
                     <Select.Label>Campus</Select.Label>
                     <Select.Control>
-                      <Select.Trigger>
+                      <Select.Trigger data-testid="campus-trigger">
                         <Select.ValueText placeholder="Sélectionnez un campus" />
                       </Select.Trigger>
                       <Select.IndicatorGroup>
@@ -403,6 +414,7 @@ export const LeadForm = () => {
               render={({ field, fieldState }) => (
                 <Field.Root invalid={!!fieldState.error}>
                   <Select.Root
+                    data-testid="year"
                     collection={yearOptions}
                     value={field.value ? [field.value] : []}
                     onValueChange={(details) => field.onChange(details.value[0])}
@@ -411,7 +423,7 @@ export const LeadForm = () => {
                     <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
                     <Select.Label>Année</Select.Label>
                     <Select.Control>
-                      <Select.Trigger>
+                      <Select.Trigger data-testid="year-trigger">
                         <Select.ValueText placeholder="Sélectionnez une année" />
                       </Select.Trigger>
                       <Select.IndicatorGroup>
@@ -446,6 +458,7 @@ export const LeadForm = () => {
                 render={({ field, fieldState }) => (
                   <Field.Root invalid={!!fieldState.error}>
                     <Select.Root
+                      data-testid="expert-track"
                       collection={expertTrackOptions}
                       value={field.value ? [field.value] : []}
                       onValueChange={(details) => field.onChange(details.value[0])}
@@ -454,7 +467,7 @@ export const LeadForm = () => {
                       <Select.HiddenSelect name={field.name} value={field.value ?? ""} />
                       <Select.Label>Filière</Select.Label>
                       <Select.Control>
-                        <Select.Trigger>
+                        <Select.Trigger data-testid="expert-track-trigger">
                           <Select.ValueText placeholder="Sélectionnez une option" />
                         </Select.Trigger>
                         <Select.IndicatorGroup>
@@ -531,5 +544,3 @@ export const LeadForm = () => {
     </>
   );
 };
-
-

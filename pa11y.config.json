@@ -1,0 +1,56 @@
+{
+  "urls": [
+    {
+      "name": "Home Page Dark and Light Mode",
+      "url": "http://127.0.0.1:5173/app/",
+      "actions": [
+        "screen capture artifacts/screenshots/home_page.png",
+        "click element button[name='toggle-theme']",
+        "screen capture artifacts/screenshots/home_page_light.png"
+      ]
+    },
+    {
+      "name": "Prospect Page",
+      "url": "http://127.0.0.1:5173/app/prospects/srv-1",
+      "actions": ["screen capture artifacts/screenshots/event_1.png"]
+    },
+    {
+      "name": "New Prospect Form",
+      "url": "http://127.0.0.1:5173/app/prospects/new/srv-1",
+      "actions": ["screen capture artifacts/screenshots/event_2.png"]
+    },
+    {
+      "name": "New Prospect Form filled",
+      "url": "http://127.0.0.1:5173/app/prospects/new/srv-1",
+      "actions": [
+        "wait for element #lead-form to be visible",
+
+        "set field input[name='lastName'] to Lovecraft",
+        "set field input[name='firstName'] to Howard Philips",
+        "set field input[name='email'] to hpl@innsmouth.com",
+        "set field input[name='phone'] to +33612345678",
+
+        "set field input[name='city'] to Providence",
+        "set field input[name='postalCode'] to 75001",
+        "set field input[name='country'] to USA",
+
+        "screen capture artifacts/screenshots/event_3.png"
+      ]
+    },
+    {
+      "name": "Thanks view",
+      "url": "http://127.0.0.1:5173/app/thanks/srv-1",
+      "actions": ["screen capture artifacts/screenshots/event_4.png"]
+    }
+  ],
+  "defaults": {
+    "ignore": ["notice"],
+    "chromeLaunchConfig": {
+      "args": ["--no-sandbox", "--disable-dev-shm-usage"]
+    },
+    "standard": "WCAG2A",
+    "timeout": 30000,
+    "wait": 500
+  },
+  "reporters": ["cli", ["json", { "fileName": "./artifacts/pa11y.json" }]]
+}

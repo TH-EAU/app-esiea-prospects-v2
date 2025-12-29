@@ -30,15 +30,18 @@ const fake_namespace = randomUUID();
 
 generateEnv("hubspot-mock/.env.example", "hubspot-mock/.env.e2e", {
   FAKE_ACCESS_TOKEN: `"${fake_hubspot_token}"`,
+  E2E:"true"
 });
 
 generateEnv("server/.env.example", "server/.env.e2e", {
   HUBSPOT_ACCESS_TOKEN: `"${fake_hubspot_token}"`,
   UUID_NAMESPACE: `"${fake_namespace}"`,
+  E2E:"true"
 });
 
 generateEnv(".env.example", ".env.e2e", {
   VITE_UUID_NAMESPACE: `"${fake_namespace}"`,
+  E2E:"true"
 });
 
 console.log("[E2E] .e2e.env files generated");
