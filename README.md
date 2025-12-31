@@ -7,8 +7,9 @@
 - **Lint** : [![eslint](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/eslint.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
 - **Sec** : [![gitleaks](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/gitleaks.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main) [![osv](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/osv.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
 - **E2E** : [![offline](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/e2e.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines?ref=main)
-- **Build** : [![Build](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/commits/main)
-  [![Latest Release](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases)
+- **Build** : [![Build](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/badges/main/pipeline.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/pipelines)
+  [![Latest Release](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/badges/release.svg)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/releases) [![todos](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/jobs/artifacts/main/raw/artifacts/badges/todos.svg?job=badges)](https://gitlab.esiea.fr/centre-info/app-esiea-prospects-v2/-/issues)
+
 ## App description
 
 This project for the [ESIEA](https://www.esiea.fr) school, aimed at providing marketing team a simple [PWA](https://developer.mozilla.org/fr/docs/Web/Progressive_web_apps) app using [React](https://fr.react.dev) with [VitePWA](https://vite-pwa-org.netlify.app) to collect prospects info during events (fairs, open days, etc.). The app communicates with [HubSpot](https://www.hubspot.fr) CRM API through a proxy server to store the collected data.

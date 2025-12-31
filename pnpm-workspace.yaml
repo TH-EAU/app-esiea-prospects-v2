@@ -1,8 +1,9 @@
+packages:
+  - ./*
+
 ignoredBuiltDependencies:
   - esbuild
 
 onlyBuiltDependencies:
   - msw
-
-packages:
- - './*'
+  - puppeteer
