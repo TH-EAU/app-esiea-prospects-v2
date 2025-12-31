@@ -578,6 +578,7 @@ deploy:prod:
     - echo "Deployment finished on $(date) 😃"
 
 #region Report
+
 #############################
 # Agrégateur UNIQUE des badges
 #############################
@@ -595,6 +596,7 @@ badges:
     - { job: a11y, artifacts: true, optional: true }
     - { job: e2e-offline, artifacts: true, optional: true }
     - { job: osv, artifacts: true, optional: true }
+    - { job: todos, artifacts: true, optional: true }
     - { job: secrets, artifacts: true, optional: true }
   when: on_success
   extends: .node-base
@@ -614,11 +616,13 @@ badges:
     - node scripts/make-badge.mjs osv "$(node scripts/osv-score.mjs)"
     # 7) Secrets (Gitleaks)
     - node scripts/make-badge.mjs secrets "$(node scripts/secret-score.mjs)"
+    # 8) Todos 
+    - node scripts/make-badge.mjs todos "$(node scripts/count-todos.mjs)"
   artifacts:
     when: always
     paths:
       - artifacts/*
-    expire_in: 1 week
+    expire_in: 1 month
 
 report:
   stage: report

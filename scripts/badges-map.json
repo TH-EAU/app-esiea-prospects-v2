@@ -119,6 +119,27 @@
         "color": "red"
       }
     ]
+  },
+  "todos": {
+    "name": "todos",
+    "unit": "items",
+    "conditions": [
+      {
+        "threshold": 0,
+        "color": "brightgreen"
+      },
+      {
+        "threshold": 10,
+        "color": "yellowgreen"
+      },
+      {
+        "threshold": 30,
+        "color": "orange"
+      },
+      {
+        "threshold": "else",
+        "color": "red"
+      }
+    ]
   }
-  
 }
